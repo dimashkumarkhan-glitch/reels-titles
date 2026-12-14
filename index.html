@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Титры для рилс</title>
+<meta name="claude:search" content="Библиотека трендовых анимаций текста для заголовков в вертикальных роликах Reels, Shorts и TikTok. Выбираешь шаблон, вписываешь свой текст, настраиваешь шрифт, цвета и тайминг и экспортируешь PNG-секвенцию с прозрачностью или MP4 для монтажа. Тёмный интерфейс в духе монтажной программы с большим превью 9:16 и сеткой живых карточек-шаблонов. Похоже на пресеты кинетической типографики и Motion Graphics Templates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Montserrat:ital,wght@0,800;0,900;1,900&family=Inter:wght@400;600;800;900&family=Oswald:wght@700&family=Rubik:wght@800&family=Manrope:wght@800&family=Russo+One&family=Playfair+Display:ital,wght@1,800&family=Caveat:wght@700&family=Golos+Text:wght@900&family=Onest:wght@900&family=Geologica:wght@900&family=Tektur:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Barlow+Condensed:wght@800&family=Poppins:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#111113;--pan:#1a1a1e;--pan2:#222228;--line:#2e2e36;--ink:#f3f2ee;--mute:#9b9aa3;--acc:#ff4d2e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Inter,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,3.6vw,44px)}
+h2{font-size:clamp(20px,2.2vw,26px);margin-bottom:14px}
+header,main,footer{padding-inline:max(4vw,16px)}
+header{padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line)}
+header p{margin:0;color:var(--mute);max-width:56ch}
+main{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;padding-block:24px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#left{position:sticky;top:12px;align-self:start;display:grid;gap:12px;justify-items:center}
+@media(max-width:900px){#left{position:static}}
+#stage{position:relative;height:min(76vh,860px);max-width:100%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#stage.check{background:repeating-conic-gradient(#2b2b31 0 25%,#1d1d22 0 50%) 0 0/28px 28px}
+#stage.frame{background:radial-gradient(120% 70% at 30% 20%,#6d7f8c 0,#2c3a44 45%,#0e1418 100%)}
+#stage.frame::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 35% at 70% 75%,rgba(231,170,120,.55),transparent 70%),linear-gradient(transparent 55%,rgba(0,0,0,.55))}
+#stage.black{background:#000}#stage.green{background:#00b140}#stage.white{background:#f4f4f4}
+#safe{position:absolute;inset:0;pointer-events:none;display:none}
+#safe.on{display:block}
+#safe i{position:absolute;background:rgba(255,77,46,.16);border:1px dashed rgba(255,77,46,.7)}
+#tr{display:flex;gap:10px;align-items:center;width:100%;max-width:520px}
+#tr input{flex:1}
+#tl{font:600 14px Inter;color:var(--mute);width:84px;text-align:right;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;font-weight:600}
+button:hover{border-color:#4a4a55}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:progress}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#play{width:52px;padding:0;font-size:18px}
+#exp{width:100%;max-width:520px;display:grid;gap:10px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px}
+#exp .row{display:flex;flex-wrap:wrap;gap:8px}
+#exp .row>*{flex:1 1 150px}
+#bar{height:6px;border-radius:3px;background:var(--pan2);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
+#st{font-size:14px;color:var(--mute);min-height:21px}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:28px}
+.card{position:relative;padding:0;border-radius:12px;overflow:hidden;text-align:left;background:#0b0b0d;border:2px solid var(--line);min-height:0}
+.card canvas{display:block;width:100%;aspect-ratio:4/3;background:radial-gradient(90% 90% at 30% 20%,#3a4650,#121619)}
+.card b{display:block;padding:8px 10px 0;font-size:15px}
+.card span{display:block;padding:0 10px 10px;font-size:13px;color:var(--mute);font-weight:400}
+.card[aria-pressed=true]{border-color:var(--acc)}
+#set{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 18px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+#set .wide{grid-column:1/-1}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+label.ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+textarea,select,input[type=number]{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--ink)}
+textarea{min-height:84px;resize:vertical;font-weight:600}
+input[type=range]{accent-color:var(--acc);min-height:32px;width:100%}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);padding:4px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+small.h{color:var(--mute);font-size:13px}
+#layers{display:grid;gap:14px}
+.ly{border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px;background:var(--pan2)}
+.ly legend{padding:0 6px}.ly .wide{grid-column:1/-1}
+.ly.off>label{display:none}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px;margin:auto}
+#how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+#how div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+#how b{display:block;font-family:Unbounded,Inter;font-size:16px;margin-bottom:6px}
+#how p{margin:0;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Титры для рилс</h1>
+  <p>Выбери анимацию, впиши заголовок, выгрузи с прозрачностью — и клади поверх видео в монтаже. Слово в *звёздочках* выделяется акцентом.</p>
+</header>
+<main>
+  <section id="left">
+    <div id="stage" class="frame"><canvas id="cv"></canvas><div id="safe"><i style="left:0;right:0;top:0;height:14%"></i><i style="left:0;right:0;bottom:0;height:22%"></i><i style="right:0;top:14%;bottom:22%;width:13%"></i></div></div>
+    <div id="tr"><button id="play" aria-label="Пауза">❚❚</button><input id="time" type="range" min="0" max="3" step="0.001" value="0" aria-label="Время"><span id="tl">0.00 с</span></div>
+    <div id="exp">
+      <div class="row">
+        <button class="pri" id="bZip">PNG-секвенция с альфой</button>
+        <button id="bMp4">MP4</button>
+        <button id="bPng">Кадр PNG</button>
+      </div>
+      <div id="bar"><i></i></div>
+      <div id="st">PNG-секвенция — прозрачный фон, для DaVinci, Premiere, After Effects. MP4 — на фоне из настроек, для CapCut.</div>
+    </div>
+  </section>
+  <section>
+    <h2>Шаблоны</h2>
+    <div id="gal"></div>
+    <h2>Настройки</h2>
+    <form id="set" onsubmit="return false">
+      <label class="wide">Пара шрифтов — ставит шрифты сразу всем блокам<select id="pair"></select></label>
+      <label class="wide">Заголовок (новая строка — Enter, акцент — *слово*)<textarea id="text"></textarea></label>
+      <label>Шрифт заголовка<select id="font"></select></label>
+      <label>Свой шрифт (.ttf .otf .woff2)<input id="ufont" type="file" accept=".ttf,.otf,.woff,.woff2" multiple style="font-size:14px;min-height:44px"></label>
+      <small class="h wide" id="fnote"></small>
+      <label>Размер <span id="sizeV"></span><input id="size" type="range" min="50" max="260" step="1"></label>
+      <label>Трекинг <span id="trackV"></span><input id="track" type="range" min="-8" max="30" step="1"></label>
+      <label>Межстрочный <span id="lhV"></span><input id="lh" type="range" min="0.8" max="1.6" step="0.01"></label>
+      <label>Позиция по вертикали <span id="posV"></span><input id="pos" type="range" min="0.15" max="0.85" step="0.01"></label>
+      <label>Отступ между блоками <span id="gapV"></span><input id="gap" type="range" min="0" max="160" step="1"></label>
+      <div class="wide" id="layers"></div>
+      <div class="cols wide">
+        <label>Текст<input id="color" type="color"></label>
+        <label>Акцент<input id="accent" type="color"></label>
+        <label>Текст на плашке<input id="boxInk" type="color"></label>
+      </div>
+      <label>Обводка <span id="strokeV"></span><input id="stroke" type="range" min="0" max="12" step="0.5"></label>
+      <label>Цвет обводки<input id="strokeCol" type="color"></label>
+      <label class="ck"><input id="upper" type="checkbox"> Все прописные</label>
+      <label class="ck"><input id="shadow" type="checkbox"> Мягкая тень</label>
+      <label class="ck"><input id="out" type="checkbox"> Анимация ухода в конце</label>
+      <label class="ck"><input id="safeOn" type="checkbox"> Безопасные зоны Reels</label>
+      <label>Длительность, с<input id="dur" type="number" min="0.5" max="15" step="0.1"></label>
+      <label>Скорость анимации <span id="speedV"></span><input id="speed" type="range" min="0.5" max="2" step="0.05"></label>
+      <label>Кадров в секунду<select id="fps"><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
+      <label>Формат кадра<select id="aspect"><option value="9:16">9:16 — 1080×1920</option><option value="4:5">4:5 — 1080×1350</option><option value="1:1">1:1 — 1080×1080</option><option value="16:9">16:9 — 1920×1080</option></select></label>
+      <label>Фон превью<select id="bg"><option value="frame">Имитация кадра</option><option value="check">Прозрачность</option><option value="black">Чёрный</option><option value="green">Хромакей</option><option value="white">Белый</option></select></label>
+      <label>Фон для MP4<select id="mbg"><option value="#00b140">Хромакей зелёный</option><option value="#000000">Чёрный (режим Screen)</option><option value="#ffffff">Белый (режим Multiply)</option></select></label>
+      <small class="h wide" id="hint"></small>
+    </form>
+  </section>
+</main>
+<footer>
+  <h2>Как вставить в монтаж</h2>
+  <div id="how">
+    <div><b>DaVinci Resolve</b><p>Распакуй архив, перетащи папку в Media Pool — кадры склеятся в один клип с альфой. Если пришли отдельными кадрами: в меню Media Pool включи Show Individual Frames → выключить.</p></div>
+    <div><b>Premiere Pro</b><p>File → Import, выбери первый PNG и отметь Image Sequence. Проверь, что частота клипа совпадает с проектом (Modify → Interpret Footage).</p></div>
+    <div><b>After Effects</b><p>Импорт первого кадра с галочкой PNG Sequence, альфа определяется как Straight. Дальше можно добавить motion blur и цвет поверх.</p></div>
+    <div><b>CapCut</b><p>Альфу не читает: экспортируй MP4 на зелёном и включи Chroma Key, либо на чёрном и поставь режим наложения Screen (для светлого текста).</p></div>
+  </div>
+</footer>
+<script>
+{
+const F=(id,n,w,l,g,x={})=>({id,n,w,s:'normal',l,g,...x});
+const FONTS=[
+ F('mont9','Montserrat',900,'Montserrat Black','cyr'),
+ F('mont8','Montserrat',800,'Montserrat ExtraBold','cyr'),
+ F('mont9i','Montserrat',900,'Montserrat Black Italic','cyr',{s:'italic'}),
+ F('unb9','Unbounded',900,'Unbounded Black','cyr'),
+ F('unb8','Unbounded',800,'Unbounded ExtraBold','cyr'),
+ F('golos','Golos Text',900,'Golos Text Black','cyr'),
+ F('inter9','Inter',900,'Inter Black','cyr'),
+ F('inter8','Inter',800,'Inter ExtraBold','cyr'),
+ F('manrope','Manrope',800,'Manrope ExtraBold','cyr'),
+ F('onest','Onest',900,'Onest Black','cyr'),
+ F('geo','Geologica',900,'Geologica Black','cyr'),
+ F('tektur','Tektur',800,'Tektur ExtraBold','cyr'),
+ F('russo','Russo One',400,'Russo One','cyr'),
+ F('oswald','Oswald',700,'Oswald Bold','cyr'),
+ F('rubik','Rubik',800,'Rubik ExtraBold','cyr'),
+ F('playfair','Playfair Display',800,'Playfair Italic (антиква)','cyr',{s:'italic'}),
+ F('caveat','Caveat',700,'Caveat (рукописный)','cyr'),
+ F('anton','Anton',400,'Anton','lat',{fb:'"Oswald"'}),
+ F('bebas','Bebas Neue',400,'Bebas Neue','lat',{fb:'"Oswald"'}),
+ F('archivo','Archivo Black',400,'Archivo Black','lat',{fb:'"Montserrat"'}),
+ F('barlow','Barlow Condensed',800,'Barlow Condensed ExtraBold','lat',{fb:'"Oswald"'}),
+ F('poppins','Poppins',600,'Poppins SemiBold','lat',{fb:'"Manrope"'})
+];
+/* платные: подключаются, если установлены в системе */
+const LOCAL=[
+ ['Druk Wide',['Druk Wide','Druk Wide Bold','Druk Wide Super','Druk Wide Web']],
+ ['Monument Extended',['Monument Extended','PP Monument Extended','MonumentExtended-Ultrabold']],
+ ['Eurostile Extended',['Eurostile Extended','Eurostile Ext','EurostileExtended','Eurostile LT Std Ext Two','Eurostile Extended Black']],
+ ['Neue Haas Grotesk',['Neue Haas Grotesk Display Pro','Neue Haas Grotesk Text Pro','NHaasGroteskDSPro','Neue Haas Grotesk']],
+ ['Helvetica Now Display',['Helvetica Now Display','HelveticaNowDisplay','Helvetica Now Display XBd']],
+ ['TT Supermolot Neue',['TT Supermolot Neue','TT Supermolot Neue Condensed']],
+ ['TT Travels Next',['TT Travels Next','TT Travels']],
+ ['TT Norms Pro',['TT Norms Pro','TT Norms']],
+ ['DIN Next',['DIN Next LT Pro','DIN Next Cyr','DIN Next','DINNextLTPro-Bold']],
+ ['Gilroy ExtraBold',['Gilroy ExtraBold','Gilroy-ExtraBold','Gilroy']],
+ ['Bahnschrift (DIN, встроен в Windows)',['Bahnschrift']]
+];
+const MISSING=[];
+{const probe='АБВЖЩЯ abgwmQ 0123',base=['monospace','serif'];
+ const m=document.createElement('canvas').getContext('2d');
+ const w=f=>{m.font=`800 60px ${f}`;return m.measureText(probe).width};
+ const bw=base.map(w);
+ LOCAL.forEach(([label,cands])=>{const hit=cands.find(c=>base.every((b,i)=>Math.abs(w(`"${c}", ${b}`)-bw[i])>0.5));
+  if(hit)FONTS.push(F('loc:'+label,hit,800,label,'loc'));else MISSING.push(label)})}
+const ASP={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080],'16:9':[1920,1080]};
+const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,
+ l2:{on:true,text:'пошаговый разбор монтажа',font:'onest',size:50,track:1,upper:false,color:'#ffffff',tpl:'rise',delay:0.5},
+ l3:{on:false,text:'Часть 1',font:'tektur',size:40,track:14,upper:true,color:'#ffd400',tpl:'type',delay:0}};
+let o={...DEF};
+try{const sv=JSON.parse(localStorage.getItem('reelsTitles.v1')||'{}');Object.assign(o,sv);o.l2={...DEF.l2,...(sv.l2||{})};o.l3={...DEF.l3,...(sv.l3||{})}}catch(e){}
+if(typeof o.font==='number')o.font=['mont9','mont9i','unb8','inter8','oswald','rubik','manrope','russo','playfair','caveat'][o.font]||'mont9';
+const getFont=id=>FONTS.find(f=>f.id===id)||FONTS[0];
+const curFont=()=>getFont(o.font);
+/* готовые пары: [заголовок, подзаголовок, надзаголовок] */
+const PAIRS=[
+ ['Блогер: Montserrat Black + Manrope',['mont9',true,0],['manrope',false,1],['tektur',true,14]],
+ ['Широкий: Unbounded + Golos Text',['unb9',true,0],['golos',false,0],['onest',true,16]],
+ ['Плакат: Bebas Neue + Inter',['bebas',true,2],['inter8',false,0],['mont8',true,18]],
+ ['Узкий: Oswald + Onest',['oswald',true,0],['onest',false,0],['oswald',true,20]],
+ ['Журнал: Playfair Italic + Inter капсом',['playfair',false,-2],['inter8',true,18],['inter8',true,24]],
+ ['Техно: Tektur + Geologica',['tektur',true,2],['geo',false,0],['russo',true,16]],
+ ['Живой: Montserrat Black + Caveat',['mont9',true,0],['caveat',false,0],['manrope',true,16]],
+ ['DIN: Bahnschrift + Inter',['loc:Bahnschrift (DIN, встроен в Windows)',true,2],['inter8',false,0],['inter8',true,20]]
+];
+
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const P=(t,s,l)=>clamp((t-s)/l);
+const rnd=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+const E={
+ cub:p=>1-(1-p)**3,
+ quart:p=>1-(1-p)**4,
+ expo:p=>p>=1?1:1-2**(-10*p),
+ back:p=>{const c=1.9,c3=c+1;return 1+c3*(p-1)**3+c*(p-1)**2},
+ bounce:p=>{const n=7.5625,d=2.75;if(p<1/d)return n*p*p;if(p<2/d){p-=1.5/d;return n*p*p+.75}if(p<2.5/d){p-=2.25/d;return n*p*p+.9375}p-=2.625/d;return n*p*p+.984375}
+};
+const SET='АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ0123456789#%&@$ABDEFGHKMNPRSTXYZ';
+
+const mctx=document.createElement('canvas').getContext('2d');
+const fontStr=(f,size)=>`${f.s} ${f.w} ${size}px "${f.n}", ${f.fb?f.fb+', ':''}sans-serif`;
+
+function blocks(){
+ return [{key:'l3',...o.l3,lh:1.2},{key:'l1',on:true,text:o.text,font:o.font,size:o.size,track:o.track,upper:o.upper,color:o.color,tpl:'same',delay:0,lh:o.lh},{key:'l2',...o.l2,lh:1.2}]
+  .filter(b=>b.on&&String(b.text).trim());
+}
+function compose(W,H,scale,mainTp){
+ const Ls=blocks().map(b=>{const L=layout(W,H,scale,b);L.key=b.key;L.color=b.color;L.upper=b.upper;L.delay=+b.delay||0;L.tp=b.tpl==='same'?mainTp:(TM[b.tpl]||mainTp);return L});
+ const gap=o.gap*scale,hs=Ls.map(L=>L.by1-L.by0),total=hs.reduce((a,b)=>a+b,0)+gap*Math.max(0,Ls.length-1);
+ let y=clamp(H*o.pos-total/2,H*.03,Math.max(H*.03,H*.97-total));
+ Ls.forEach((L,i)=>{const dy=y-L.by0;L.lines.forEach(l=>l.y+=dy);L.words.forEach(w=>w.y+=dy);L.chars.forEach(c=>c.y+=dy);L.by0+=dy;L.by1+=dy;y+=hs[i]+gap});
+ Ls.k=1;return Ls;
+}
+const setK=(Ls,k)=>{Ls.k=k;Ls.forEach(L=>L.k=k);return Ls};
+const seqLen=Ls=>Math.max(.1,...Ls.map(L=>L.delay+L.tp.len(L)/o.speed));
+
+function layout(W,H,scale,b){
+ const f=getFont(b.font);
+ let size=b.size*scale;
+ const raw=(b.upper?b.text.toUpperCase():b.text)||' ';
+ for(let pass=0;pass<3;pass++){
+  const font=fontStr(f,size);mctx.font=font;
+  const ls=b.track*size/100;
+  const mw=s=>mctx.measureText(s).width+ls*Math.max(0,s.length-1);
+  const sp=mctx.measureText(' ').width+ls;
+  const maxW=W*0.86;
+  const lines=[];let acc=false;
+  for(const para of raw.split('\n')){
+   let cur=[],cw=0;
+   const toks=para.split(/\s+/).filter(Boolean);
+   if(!toks.length){lines.push([]);continue}
+   for(let tk of toks){
+    let a=acc;
+    if(tk.startsWith('*')){a=true;acc=true;tk=tk.slice(1)}
+    if(tk.endsWith('*')){tk=tk.slice(0,-1);acc=false}
+    if(!tk)continue;
+    const w=mw(tk);
+    if(cur.length&&cw+sp+w>maxW){lines.push(cur);cur=[];cw=0}
+    cw+=(cur.length?sp:0)+w;cur.push({c:tk,w,acc:a});
+   }
+   lines.push(cur);
+  }
+  const widest=Math.max(1,...lines.map(l=>l.reduce((s,u)=>s+u.w,0)+sp*Math.max(0,l.length-1)));
+  if(widest>W*0.92&&pass<2){size*=W*0.9/widest;continue}
+  const lineH=size*b.lh;
+  const total=lines.length*lineH;
+  const y0=lineH/2;
+  const L={W,H,size,lineH,font,ls,lines:[],words:[],chars:[],k:1};
+  lines.forEach((ws,li)=>{
+   const lw=ws.reduce((s,u)=>s+u.w,0)+sp*Math.max(0,ws.length-1);
+   let x=(W-lw)/2;const y=y0+li*lineH;
+   const ln={x,y,w:lw,words:[],chars:[],li};
+   ws.forEach(u=>{
+    const wd={c:u.c,x,y,w:u.w,acc:u.acc,li,i:L.words.length,chars:[]};
+    for(let i=0;i<u.c.length;i++){
+     const ch={c:u.c[i],x:x+mctx.measureText(u.c.slice(0,i)).width+ls*i,y,w:mctx.measureText(u.c[i]).width,acc:u.acc,li,wi:wd.i,i:L.chars.length};
+     wd.chars.push(ch);ln.chars.push(ch);L.chars.push(ch);
+    }
+    ln.words.push(wd);L.words.push(wd);x+=u.w+sp;
+   });
+   L.lines.push(ln);
+  });
+  const ls2=L.lines.filter(l=>l.words.length);
+  L.bx0=Math.min(...ls2.map(l=>l.x),W/2);L.bx1=Math.max(...ls2.map(l=>l.x+l.w),W/2);
+  L.by0=y0-lineH/2;L.by1=y0+total-lineH/2;
+  return L;
+ }
+}
+
+function paint(ctx,L,c,col,mode,plain){
+ ctx.font=L.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ if(mode==='stroke'){ctx.lineWidth=L.size*.028;ctx.strokeStyle=col;ctx.strokeText(c,0,0);return}
+ if(!plain&&o.shadow){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=L.size*.22*L.k;ctx.shadowOffsetY=L.size*.05*L.k}
+ if(!plain&&o.stroke>0){ctx.lineWidth=L.size*o.stroke/50;ctx.strokeStyle=o.strokeCol;ctx.strokeText(c,0,0);ctx.shadowColor='transparent'}
+ ctx.fillStyle=col;ctx.fillText(c,0,0);
+}
+function gl(ctx,L,u,p={}){
+ const a=p.a??1;if(a<=0.002)return;
+ ctx.save();ctx.globalAlpha*=a;
+ ctx.translate(u.x+u.w/2+(p.dx||0),u.y+(p.dy||0));
+ if(p.r)ctx.rotate(p.r);
+ const s=p.s??1;ctx.scale(s*(p.sx??1),s*(p.sy??1));
+ if(p.blur>0.3)ctx.filter=`blur(${p.blur.toFixed(1)}px)`;
+ const col=p.col||(u.acc?o.accent:L.color);
+ if(u.chars&&L.ls&&p.c==null){const cx=u.x+u.w/2;u.chars.forEach(ch=>{ctx.save();ctx.translate(ch.x+ch.w/2-cx,0);paint(ctx,L,ch.c,col,p.mode,p.plain);ctx.restore()})}
+ else paint(ctx,L,p.c??u.c,col,p.mode,p.plain);
+ ctx.restore();
+}
+const all=(ctx,L,p)=>L.chars.forEach(u=>gl(ctx,L,u,p));
+
+const T=[
+ {id:'pop',n:'Поп по словам',d:'Слова выпрыгивают с овершутом — стиль субтитров блогеров',
+  len:L=>L.words.length*.11+.35,
+  draw(ctx,L,t){L.words.forEach((u,i)=>{const p=P(t,i*.11,.35);gl(ctx,L,u,{s:.35+.65*E.back(p),a:clamp(p*3)})})}},
+ {id:'rise',n:'Подъём из-под маски',d:'Строки выезжают снизу из-за невидимой линии',
+  len:L=>L.lines.length*.12+.75,
+  draw(ctx,L,t){L.lines.forEach((ln,li)=>{ctx.save();ctx.beginPath();ctx.rect(0,ln.y-L.lineH*.62,L.W,L.lineH*1.24);ctx.clip();
+   ln.words.forEach((u,wi)=>{const p=P(t,li*.12+wi*.04,.75);gl(ctx,L,u,{dy:(1-E.expo(p))*L.lineH*1.2})});ctx.restore()})}},
+ {id:'blur',n:'Проявление из блюра',d:'Буквы собираются из размытия — чистый «эппловский» вход',
+  len:L=>L.chars.length*.03+.6,
+  draw(ctx,L,t){L.chars.forEach((u,i)=>{const p=P(t,i*.03,.6),e=E.cub(p);gl(ctx,L,u,{a:p,blur:(1-p)*L.size*.16*L.k,dy:(1-e)*L.size*.22,s:1+.3*(1-e)})})}},
+ {id:'type',n:'Печатная машинка',d:'Буквы набираются по одной, мигает курсор',
+  len:L=>L.chars.length*.05+.25,
+  draw(ctx,L,t){const n=Math.floor(t/.05),C=L.chars;C.forEach((u,i)=>{if(i<n)gl(ctx,L,u)});
+   const len=C.length*.05+.25;if(t<len||Math.floor(t*2.2)%2===0){const last=C[Math.min(n,C.length)-1];
+    const x=last?last.x+last.w+L.size*.06:(C[0]?C[0].x:L.W/2),y=last?last.y:(C[0]?C[0].y:L.H/2);
+    ctx.fillStyle=o.accent;ctx.fillRect(x,y-L.size*.45,L.size*.07,L.size*.9)}}},
+ {id:'marker',n:'Плашка-маркер',d:'Под акцентным словом прорисовывается цветная плашка',
+  len:L=>L.words.length*.06+.25+.4,
+  draw(ctx,L,t){const T0=L.words.length*.06+.25,p2=E.expo(P(t,T0,.4));
+   let tg=L.words.filter(w=>w.acc);if(!tg.length&&L.words.length)tg=[L.words[L.words.length-1]];
+   const spans=[];tg.forEach(w=>{const s=spans[spans.length-1];if(s&&s.li===w.li&&s.last===w.i-1){s.x1=w.x+w.w;s.last=w.i}else spans.push({li:w.li,x0:w.x,x1:w.x+w.w,y:w.y,last:w.i})});
+   const pad=L.size*.14;
+   const wordP=(u,i)=>{const p=P(t,i*.06,.3);return{a:p,dy:(1-E.cub(p))*L.size*.2}};
+   L.words.forEach((u,i)=>gl(ctx,L,u,{...wordP(u,i),col:L.color}));
+   if(p2<=0)return;
+   spans.forEach(s=>{const x=s.x0-pad,w=(s.x1-s.x0+pad*2)*p2,y=s.y-L.size*.56,h=L.size*1.08;
+    ctx.save();ctx.fillStyle=o.accent;ctx.beginPath();ctx.rect(x,y,w,h);ctx.fill();ctx.clip();
+    tg.forEach(u=>{if(u.li===s.li)gl(ctx,L,u,{...wordP(u,u.i),col:o.boxInk,plain:true})});ctx.restore()})}},
+ {id:'glitch',n:'Глитч RGB',d:'Цифровой сбой с разъездом каналов и нарезкой',
+  len:()=>.9,
+  draw(ctx,L,t){const fr=Math.floor(t*24);if(t<.3&&rnd(fr+7)<.35)return;
+   let g=1-E.cub(P(t,0,.9));if(t>1.2&&rnd(fr*3.1)>.94)g=.45;
+   if(g<.01){all(ctx,L,{});return}
+   const off=g*L.size*.14;
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   all(ctx,L,{dx:-off,dy:off*.2*(rnd(fr)-.5),col:'#00e5ff',plain:true,a:.85});
+   all(ctx,L,{dx:off,dy:-off*.2*(rnd(fr+1)-.5),col:'#ff2050',plain:true,a:.85});
+   ctx.restore();
+   const n=7,h=(L.by1-L.by0)/n;
+   for(let b=0;b<n;b++){const r=rnd(b*17+fr*13);const dx=r>.55?(rnd(b+fr*7)-.5)*L.size*.9*g:0;
+    ctx.save();ctx.beginPath();ctx.rect(0,L.by0+b*h-(b?0:L.size*.3),L.W,h+(b===n-1||!b?L.size*.3:0));ctx.clip();all(ctx,L,{dx});ctx.restore()}}},
+ {id:'stretch',n:'Трекинг-ин',d:'Широкая разрядка схлопывается в плотную строку',
+  len:L=>L.lines.length*.08+.9,
+  draw(ctx,L,t){L.lines.forEach((ln,li)=>{const p=P(t,li*.08,.9),e=E.expo(p),f=1+(1-e)*1.4,cx=ln.x+ln.w/2;
+   ln.chars.forEach(u=>gl(ctx,L,u,{dx:(u.x+u.w/2-cx)*(f-1),a:clamp(p*2.5),blur:(1-e)*L.size*.07*L.k}))})}},
+ {id:'drop',n:'Падение с отскоком',d:'Буквы падают сверху и пружинят',
+  len:L=>L.chars.length*.03+.8,
+  draw(ctx,L,t){L.chars.forEach((u,i)=>{const p=P(t,i*.03,.8);gl(ctx,L,u,{dy:-(1-E.bounce(p))*L.size*2,r:(1-p)*.8*(rnd(i)-.5),a:clamp(p*5)})})}},
+ {id:'scramble',n:'Расшифровка',d:'Случайные символы перебираются и встают в текст',
+  len:L=>L.chars.length*.035+.35,
+  draw(ctx,L,t){L.chars.forEach((u,i)=>{const rev=i*.035+.35,st=i*.012;if(t<st)return;
+   if(t<rev){const ch=SET[Math.floor(rnd(i*7+Math.floor(t*18))*SET.length)];gl(ctx,L,u,{c:L.upper?ch:ch.toLowerCase(),col:o.accent,a:.9})}else gl(ctx,L,u)})}},
+ {id:'outline',n:'Контур → заливка',d:'Сначала прорисовывается обводка, потом шторкой заливка',
+  len:()=>1.3,
+  draw(ctx,L,t){L.chars.forEach((u,i)=>{const p=P(t,i*.02,.3);gl(ctx,L,u,{mode:'stroke',col:u.acc?o.accent:L.color,a:p})});
+   const f=E.cub(P(t,.45,.85));if(f<=0)return;ctx.save();ctx.beginPath();const pad=L.size*.3;
+   ctx.rect(L.bx0-pad,L.by0-pad,(L.bx1-L.bx0+pad*2)*f,L.by1-L.by0+pad*2);ctx.clip();all(ctx,L,{});ctx.restore()}},
+ {id:'punch',n:'Удар в камеру',d:'Заголовок влетает с огромного масштаба и трясёт кадр',
+  len:()=>.8,
+  draw(ctx,L,t){const cx=(L.bx0+L.bx1)/2,cy=(L.by0+L.by1)/2,D=.42;
+   const blk=(s,a,dx=0,dy=0,plain)=>{ctx.save();ctx.translate(cx+dx,cy+dy);ctx.scale(s,s);ctx.translate(-cx,-cy);all(ctx,L,{a,plain});ctx.restore()};
+   const p=P(t,0,D);
+   for(let k=4;k>=1;k--){const pk=P(t-k*.035,0,D);if(pk>0&&p<1)blk(1+2.2*(1-E.cub(pk)),.22*(1-k/5)*(1-p),0,0,true)}
+   let dx=0,dy=0;if(t>D){const d=t-D,am=L.size*.07*Math.exp(-d*9);dx=Math.sin(d*70)*am;dy=Math.cos(d*55)*am*.6}
+   blk(1+2.2*(1-E.cub(p)),clamp(p*4),dx,dy)}},
+ {id:'stack',n:'Эхо-стопка',d:'Контурные копии съезжаются в одну строку',
+  len:()=>1.1,
+  draw(ctx,L,t){const H=Math.max(L.by1-L.by0,L.lineH);
+   for(const k of [-3,-2,-1,1,2,3]){const pk=E.expo(P(t,.05*Math.abs(k),.8));const a=.75*(1-pk)*clamp(t*8);
+    if(a>.01)all(ctx,L,{dy:k*H*.85*(1-pk),mode:'stroke',a,col:L.color})}
+   all(ctx,L,{a:E.cub(P(t,.5,.5))})}},
+ {id:'wave',n:'Волна',d:'Буквы всплывают волной и мягко покачиваются',
+  len:L=>L.chars.length*.03+.6,
+  draw(ctx,L,t){L.chars.forEach((u,i)=>{const s=i*.03,p=P(t,s,.6);const idle=Math.sin(t*4-i*.45)*L.size*.04*clamp((t-s-.6)*2);
+   gl(ctx,L,u,{dy:(1-E.back(p))*L.size*.9+idle,a:clamp(p*3)})})}},
+ {id:'slice',n:'Разрез',d:'Верх и низ строки съезжаются с разных сторон',
+  len:L=>L.lines.length*.1+.75,
+  draw(ctx,L,t){L.lines.forEach((ln,li)=>{const p=P(t,li*.1,.75),off=(1-E.expo(p))*L.W*.7,a=clamp(p*3);
+   [[-1,ln.y-L.lineH*.7],[1,ln.y]].forEach(([sg,y])=>{ctx.save();ctx.beginPath();ctx.rect(0,y,L.W,L.lineH*.7);ctx.clip();
+    ln.chars.forEach(u=>gl(ctx,L,u,{dx:sg*off,a}));ctx.restore()})})}},
+ {id:'karaoke',n:'Караоке',d:'Слово под голос подсвечивается акцентом и подпрыгивает',
+  len:L=>L.words.length*.32+.2,
+  draw(ctx,L,t){const ws=L.words,step=.32,cur=Math.floor(t/step),end=ws.length*step+.2,fa=clamp(t*7);
+   ws.forEach((u,i)=>{if(t>=end){gl(ctx,L,u,{a:fa});return}
+    if(i===cur){const p=P(t,i*step,.22);gl(ctx,L,u,{col:o.accent,s:1.04+.12*(1-E.cub(p)),a:fa})}
+    else gl(ctx,L,u,{col:L.color,a:fa*(i<cur?1:.35)})})}}
+];
+const TM=Object.fromEntries(T.map(x=>[x.id,x]));
+
+function render(ctx,Ls,T0,dur,bg){
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+ if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}
+ ctx.setTransform(Ls.k,0,0,Ls.k,0,0);
+ const sp=o.speed,ol=dur?Math.min(.5,dur*.3,...Ls.map(L=>L.tp.len(L)/sp*.6)):0;
+ Ls.forEach(L=>{const il=L.tp.len(L)/sp;let t=T0-L.delay;
+  if(o.out&&dur&&T0>dur-ol)t=Math.min(t,il*(dur-T0)/ol);
+  if(t>=0){ctx.save();L.tp.draw(ctx,L,t*sp);ctx.restore()}});
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
+const fsel=$('font');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const GR=[['cyr','С кириллицей'],['lat','Только латиница — кириллица подставится'],['loc','Установлены в системе'],['usr','Загруженные']];
+const LAY=[['l2','Подзаголовок','под заголовком'],['l3','Надзаголовок','над заголовком: рубрика, номер части, тег']];
+$('layers').innerHTML=LAY.map(([k,n,d])=>`<fieldset class="ly"><legend><label class="ck"><input type="checkbox" id="${k}on"> ${n} <small class="h">— ${d}</small></label></legend>
+ <label class="wide">Текст<textarea id="${k}text" style="min-height:56px"></textarea></label>
+ <label>Шрифт<select id="${k}font"></select></label>
+ <label>Размер <span id="${k}sizeV"></span><input id="${k}size" type="range" min="20" max="200" step="1"></label>
+ <label>Трекинг <span id="${k}trackV"></span><input id="${k}track" type="range" min="-8" max="40" step="1"></label>
+ <label>Цвет<input id="${k}color" type="color"></label>
+ <label>Анимация<select id="${k}tpl"><option value="same">Как у заголовка</option>${T.map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select></label>
+ <label>Задержка старта <span id="${k}delayV"></span><input id="${k}delay" type="range" min="0" max="2.5" step="0.05"></label>
+ <label class="ck"><input id="${k}upper" type="checkbox"> Все прописные</label></fieldset>`).join('');
+$('pair').innerHTML='<option value="">Выбрать пару…</option>'+PAIRS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');
+$('pair').onchange=e=>{const p=PAIRS[e.target.value];e.target.value='';if(!p)return;
+ const has=id=>FONTS.some(f=>f.id===id),fb=id=>has(id)?id:'inter8';
+ [o.font,o.upper,o.track]=[fb(p[1][0]),p[1][1],p[1][2]];
+ [o.l2.font,o.l2.upper,o.l2.track]=[fb(p[2][0]),p[2][1],p[2][2]];
+ [o.l3.font,o.l3.upper,o.l3.track]=[fb(p[3][0]),p[3][1],p[3][2]];
+ bindAll();fontsReady().then(sync);sync()};
+function fontSelect(){const html=GR.map(([g,t])=>{const fs=FONTS.filter(f=>f.g===g);return fs.length?`<optgroup label="${t}">${fs.map(f=>`<option value="${esc(f.id)}">${esc(f.l)}</option>`).join('')}</optgroup>`:''}).join('');
+ fsel.innerHTML=html;fsel.value=curFont().id;
+ LAY.forEach(([k])=>{const s=$(k+'font');s.innerHTML=html;s.value=getFont(o[k].font).id});
+ $('fnote').textContent=MISSING.length?`Платные шрифты появятся в списке сами, если установлены на этом компьютере. Не найдены: ${MISSING.join(', ')}. Их можно загрузить файлом.`:''}
+fontSelect();
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('reelsTitles',1);r.onupgradeneeded=()=>r.result.createObjectStore('fonts',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function addUserFont(rec){const ff=new FontFace(rec.id,rec.buf);await ff.load();document.fonts.add(ff);
+ if(!FONTS.some(f=>f.id===rec.id))FONTS.push(F(rec.id,rec.id,400,rec.label,'usr',{fb:'"Montserrat"'}))}
+(async()=>{try{const db=await IDB();const all=await new Promise((res,rej)=>{const q=db.transaction('fonts').objectStore('fonts').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+ for(const r of all){try{await addUserFont(r)}catch(e){}}if(all.length){fontSelect();sync()}}catch(e){}})();
+$('ufont').onchange=async e=>{for(const file of e.target.files){
+ const label=file.name.replace(/\.(ttf|otf|woff2?)$/i,''),rec={id:'u-'+label.replace(/[^\w-]/g,'_')+'-'+file.size,label,buf:await file.arrayBuffer()};
+ try{await addUserFont(rec);o.font=rec.id;
+  try{const db=await IDB();db.transaction('fonts','readwrite').objectStore('fonts').put(rec)}catch(x){}
+ }catch(x){$('fnote').textContent='Не удалось прочитать шрифт '+file.name}}
+ e.target.value='';fontSelect();sync()};
+let L=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,T0=0,last=performance.now();
+const reduce=!playing;
+
+const gal=$('gal');
+gal.innerHTML=T.map(x=>`<button class="card" data-id="${x.id}" aria-pressed="false"><canvas width="360" height="270"></canvas><b>${x.n}</b><span>${x.d}</span></button>`).join('');
+const cards=[...gal.querySelectorAll('.card')].map(b=>({b,tp:TM[b.dataset.id],ctx:b.querySelector('canvas').getContext('2d'),vis:true,L:null,hover:false}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{const c=cards.find(c=>c.b===e.target);if(c)c.vis=e.isIntersecting}));
+cards.forEach(c=>{io.observe(c.b);c.b.onclick=()=>{o.tpl=c.tp.id;T0=0;playing=true;sync()};c.b.onmouseenter=()=>c.hover=true;c.b.onmouseleave=()=>c.hover=false});
+
+const fields=['text','font','size','track','lh','pos','color','accent','boxInk','stroke','strokeCol','upper','shadow','out','safeOn','dur','speed','fps','aspect','bg','mbg','gap'];
+const NUM=['size','track','lh','pos','stroke','dur','speed','gap','delay'];
+const binds=[];
+const bind=(el,get,set,num)=>{binds.push(()=>{const v=get();if(el.type==='checkbox')el.checked=!!v;else el.value=v});
+ el.addEventListener('input',()=>{let v=el.type==='checkbox'?el.checked:el.value;if(num)v=parseFloat(v)||0;set(v);if(el.tagName==='SELECT'&&el.id.endsWith('font'))fontsReady().then(sync);sync()})};
+fields.forEach(id=>bind($(id),()=>o[id],v=>o[id]=id==='dur'?clamp(v,.5,15):v,NUM.includes(id)));
+LAY.forEach(([k])=>['on','text','font','size','track','color','tpl','delay','upper'].forEach(f=>bind($(k+f),()=>o[k][f],v=>o[k][f]=v,NUM.includes(f))));
+const bindAll=()=>binds.forEach(f=>f());
+bindAll();
+
+function relayout(){
+ const [W,H]=ASP[o.aspect];
+ const disp=stage.clientWidth||400,k=Math.min(1,(disp*(window.devicePixelRatio||1))/W);
+ L=setK(compose(W,H,1,TM[o.tpl]),k);
+ cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+ cards.forEach(c=>{c.L=setK(compose(1080,810,.9,c.tp),360/1080)});
+}
+function sync(){
+ const [W,H]=ASP[o.aspect];
+ stage.style.aspectRatio=`${W}/${H}`;
+ stage.style.height=W>H?'auto':'';stage.style.width=W>H?'min(100%,720px)':'';
+ stage.className=o.bg;$('safe').classList.toggle('on',!!o.safeOn&&o.aspect==='9:16');
+ relayout();
+ cards.forEach(c=>c.b.setAttribute('aria-pressed',c.tp.id===o.tpl));
+ $('time').max=o.dur;
+ [['size',o.size+' px'],['track',o.track+'%'],['lh',(+o.lh).toFixed(2)],['pos',Math.round(o.pos*100)+'%'],['stroke',o.stroke],['speed','×'+(+o.speed).toFixed(2)],['gap',o.gap+' px'],
+  ...LAY.flatMap(([k])=>[[k+'size',o[k].size+' px'],[k+'track',o[k].track+'%'],[k+'delay',(+o[k].delay).toFixed(2)+' с']])].forEach(([k,v])=>$(k+'V').textContent=v);
+ LAY.forEach(([k])=>$(k+'on').closest('fieldset').classList.toggle('off',!o[k].on));
+ const il=seqLen(L);
+ $('hint').textContent=`Анимация всех блоков длится ${il.toFixed(2)} с при этом тексте.`+(il>o.dur-.3?' Это почти вся длительность — увеличь её, иначе текст не успеет постоять.':'');
+ try{localStorage.setItem('reelsTitles.v1',JSON.stringify(o))}catch(e){}
+}
+let ro=new ResizeObserver(()=>relayout());ro.observe(stage);
+
+const play=$('play'),time=$('time');
+play.onclick=()=>{playing=!playing;last=performance.now()};
+time.oninput=()=>{playing=false;T0=+time.value};
+let cardTick=0;
+function frame(now){
+ const dt=(now-last)/1000;last=now;
+ if(playing){T0+=dt;if(T0>o.dur)T0=0}
+ play.textContent=playing?'❚❚':'▶';play.setAttribute('aria-label',playing?'Пауза':'Играть');
+ time.value=T0;$('tl').textContent=T0.toFixed(2)+' с';
+ if(L)render(cx,L,T0,o.dur);
+ if(now-cardTick>40){cardTick=now;
+  cards.forEach((c,i)=>{if(!c.vis||!c.L)return;const il=seqLen(c.L);
+   const t=(reduce&&!c.hover)?il+1:(now/1000+i*.37)%(il+1.3);render(c.ctx,c.L,t,0)})}
+ requestAnimationFrame(frame);
+}
+
+/* ---------- export ---------- */
+const st=$('st'),bar=$('bar').firstElementChild;
+const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function save(name,blob){
+ const d=await dlP;
+ if(d){try{await d.save({filename:name,data:blob});st.textContent='Готово: '+name}
+  catch(e){st.textContent=e&&e.code==='declined'?'Сохранение отменено.':'Не удалось сохранить: '+(e&&(e.message||e.code))}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);st.textContent='Готово: '+name}
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+  parts.push(h.buffer,nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(c.buffer,nm);off+=30+nm.length+sz}
+ const cl=cen.reduce((s,b)=>s+(b.byteLength??b.length),0);
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});
+}
+async function png(c){
+ if(!window.CompressionStream){const b=await new Promise(r=>c.toBlob(r,'image/png'));return new Uint8Array(await b.arrayBuffer())}
+ const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,rl=W*4+1,raw=new Uint8Array(rl*H);
+ for(let y=0;y<H;y++)raw.set(d.subarray(y*W*4,(y+1)*W*4),y*rl+1);
+ const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+ const enc=new TextEncoder(),out=[new Uint8Array([137,80,78,71,13,10,26,10])];
+ const chunk=(type,data)=>{const b=new Uint8Array(12+data.length),v=new DataView(b.buffer);v.setUint32(0,data.length);b.set(enc.encode(type),4);b.set(data,8);v.setUint32(8+data.length,crc32(b.subarray(4,8+data.length)));out.push(b)};
+ const ih=new Uint8Array(13),iv=new DataView(ih.buffer);iv.setUint32(0,W);iv.setUint32(4,H);ih[8]=8;ih[9]=6;
+ chunk('IHDR',ih);chunk('IDAT',z);chunk('IEND',new Uint8Array(0));
+ const n=out.reduce((s,b)=>s+b.length,0),r=new Uint8Array(n);let p=0;out.forEach(b=>{r.set(b,p);p+=b.length});return r;
+}
+async function fontsReady(){try{await Promise.all(blocks().map(b=>document.fonts.load(fontStr(getFont(b.font),100),b.text+b.text.toUpperCase()+SET)))}catch(e){}}
+function exportCtx(){const [W,H]=ASP[o.aspect];const c=document.createElement('canvas');c.width=W;c.height=H;const XL=setK(compose(W,H,1,TM[o.tpl]),1);return{c,ctx:c.getContext('2d',{willReadFrequently:true}),XL,W,H}}
+const slug=()=>(o.text.replace(/\*/g,'').trim().split(/\s+/).slice(0,3).join('-').replace(/[^\p{L}\p{N}-]/gu,'')||'title').toLowerCase();
+const btns=['bZip','bMp4','bPng'].map($);
+const busy=b=>btns.forEach(x=>x.disabled=b);
+
+$('bZip').onclick=async()=>{busy(true);try{await fontsReady();
+ const {c,ctx,XL,W,H}=exportCtx(),fps=+o.fps,N=Math.round(o.dur*fps),files=[],base=`${slug()}_${o.tpl}_${W}x${H}_${fps}fps`;
+ for(let i=0;i<N;i++){render(ctx,XL,i/fps,o.dur);
+  files.push({name:`${base}/${base}_${String(i).padStart(4,'0')}.png`,data:await png(c)});
+  bar.style.width=(i+1)/N*100+'%';st.textContent=`Кадр ${i+1} из ${N}`}
+ st.textContent='Упаковываю архив…';await save(base+'.zip',zip(files))}catch(e){st.textContent='Ошибка экспорта: '+e.message}busy(false)};
+
+$('bPng').onclick=async()=>{busy(true);try{await fontsReady();const {c,ctx,XL,W,H}=exportCtx();render(ctx,XL,T0,o.dur);
+ await save(`${slug()}_${o.tpl}_${T0.toFixed(2)}s.png`,new Blob([await png(c)],{type:'image/png'}))}catch(e){st.textContent='Ошибка: '+e.message}busy(false)};
+
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('не загрузилась библиотека MP4'));document.head.appendChild(s)});
+$('bMp4').onclick=async()=>{busy(true);try{
+ if(!('VideoEncoder' in window))throw new Error('браузер не умеет кодировать видео — открой в Chrome или Edge');
+ if(!window.Mp4Muxer){st.textContent='Загружаю кодировщик…';await loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js')}
+ await fontsReady();
+ const {c,ctx,XL,W,H}=exportCtx(),fps=+o.fps,N=Math.round(o.dur*fps);
+ let cfg=null;for(const codec of ['avc1.640033','avc1.640028','avc1.4d0033']){const cf={codec,width:W,height:H,bitrate:16e6,framerate:fps};try{if((await VideoEncoder.isConfigSupported(cf)).supported){cfg=cf;break}}catch(e){}}
+ if(!cfg)throw new Error('H.264 недоступен в этом браузере');
+ const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory'});
+ let err=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>err=e});enc.configure(cfg);
+ for(let i=0;i<N;i++){if(err)throw err;render(ctx,XL,i/fps,o.dur,o.mbg);
+  const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%fps===0});vf.close();
+  while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,5));
+  bar.style.width=(i+1)/N*100+'%';st.textContent=`Кадр ${i+1} из ${N}`}
+ await enc.flush();mux.finalize();
+ await save(`${slug()}_${o.tpl}_${W}x${H}_${fps}fps.mp4`,new Blob([mux.target.buffer],{type:'video/mp4'}))}catch(e){st.textContent='Ошибка MP4: '+e.message}busy(false)};
+
+sync();
+document.fonts.ready.then(()=>{FONTS.forEach(f=>document.fonts.load(fontStr(f,100),'АБВabc'));return fontsReady()}).then(sync);
+document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>relayout());
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
