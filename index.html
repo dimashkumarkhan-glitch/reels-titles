@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Библиотека трендовых анимаций текста для заголовков в вертикальных роликах Reels, Shorts и TikTok. Выбираешь шаблон, вписываешь свой текст, настраиваешь шрифт, цвета и тайминг и экспортируешь PNG-секвенцию с прозрачностью или MP4 для монтажа. Тёмный интерфейс в духе монтажной программы с большим превью 9:16 и сеткой живых карточек-шаблонов. Похоже на пресеты кинетической типографики и Motion Graphics Templates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Montserrat:ital,wght@0,800;0,900;1,900&family=Inter:wght@400;600;800;900&family=Oswald:wght@700&family=Rubik:wght@800&family=Manrope:wght@800&family=Russo+One&family=Playfair+Display:ital,wght@1,800&family=Caveat:wght@700&family=Golos+Text:wght@900&family=Onest:wght@900&family=Geologica:wght@900&family=Tektur:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Montserrat:ital,wght@0,800;0,900;1,900&family=Inter:wght@400;600;800;900&family=Oswald:wght@700&family=Rubik:wght@800&family=Manrope:wght@800&family=Russo+One&family=Playfair+Display:ital,wght@1,800&family=Caveat:wght@700&family=Marck+Script&family=Golos+Text:wght@900&family=Onest:wght@900&family=Geologica:wght@900&family=Tektur:wght@800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Barlow+Condensed:wght@800&family=Poppins:wght@600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#111113;--pan:#1a1a1e;--pan2:#222228;--line:#2e2e36;--ink:#f3f2ee;--mute:#9b9aa3;--acc:#ff4d2e}
@@ -57,10 +57,11 @@ button:disabled{opacity:.5;cursor:progress}
 #bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
 #st{font-size:14px;color:var(--mute);min-height:21px}
 #gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:28px}
-.card{position:relative;padding:0;border-radius:12px;overflow:hidden;text-align:left;background:#0b0b0d;border:2px solid var(--line);min-height:0}
+.card{display:flex;flex-direction:column;justify-content:flex-start;position:relative;padding:0;border-radius:12px;overflow:hidden;text-align:left;background:#0b0b0d;border:2px solid var(--line);min-height:0}
 .card canvas{display:block;width:100%;aspect-ratio:4/3;background:radial-gradient(90% 90% at 30% 20%,#3a4650,#121619)}
 .card b{display:block;padding:8px 10px 0;font-size:15px}
 .card span{display:block;padding:0 10px 10px;font-size:13px;color:var(--mute);font-weight:400}
+.card i{display:inline-block;vertical-align:1px;margin-left:4px;font-style:normal;background:var(--acc);color:#fff;font:700 12px/1 Inter,sans-serif;padding:4px 6px;border-radius:6px}
 .card[aria-pressed=true]{border-color:var(--acc)}
 #set{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 18px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
 #set .wide{grid-column:1/-1}
@@ -91,7 +92,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
 <body>
 <header>
   <h1>Титры для рилс</h1>
-  <p>Выбери анимацию, впиши заголовок, выгрузи с прозрачностью — и клади поверх видео в монтаже. Слово в *звёздочках* выделяется акцентом.</p>
+  <p>Выбери анимацию, впиши заголовок, выгрузи с прозрачностью — и клади поверх видео в монтаже. Слово в *звёздочках* выделяется акцентом, а в новых шаблонах становится крупным.</p>
 </header>
 <div id="dock">
   <button id="dFull" class="view frame" type="button" aria-label="Вернуться к большому превью"><canvas></canvas></button>
@@ -136,9 +137,10 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
       <label>Позиция по вертикали <span id="posV"></span><input id="pos" type="range" min="0.15" max="0.85" step="0.01"></label>
       <label>Отступ между блоками <span id="gapV"></span><input id="gap" type="range" min="0" max="160" step="1"></label>
       <div class="wide" id="layers"></div>
-      <div class="cols wide">
+      <div class="cols wide" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
         <label>Текст<input id="color" type="color"></label>
         <label>Акцент<input id="accent" type="color"></label>
+        <label>Второй цвет градиента<input id="grad" type="color"></label>
         <label>Текст на плашке<input id="boxInk" type="color"></label>
       </div>
       <label>Обводка <span id="strokeV"></span><input id="stroke" type="range" min="0" max="12" step="0.5"></label>
@@ -160,6 +162,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
 <footer>
   <h2>Как вставить в монтаж</h2>
   <div id="how">
+    <div><b>Текст за спиной</b><p>Клади слои так: снизу видео, выше титр, сверху копия того же видео с вырезанным человеком. В CapCut это «Удалить фон» на копии, в DaVinci — Magic Mask.</p></div>
     <div><b>DaVinci Resolve</b><p>Распакуй архив, перетащи папку в Media Pool — кадры склеятся в один клип с альфой. Если пришли отдельными кадрами: в меню Media Pool включи Show Individual Frames → выключить.</p></div>
     <div><b>Premiere Pro</b><p>File → Import, выбери первый PNG и отметь Image Sequence. Проверь, что частота клипа совпадает с проектом (Modify → Interpret Footage).</p></div>
     <div><b>After Effects</b><p>Импорт первого кадра с галочкой PNG Sequence, альфа определяется как Straight. Дальше можно добавить motion blur и цвет поверх.</p></div>
@@ -187,6 +190,7 @@ const FONTS=[
  F('rubik','Rubik',800,'Rubik ExtraBold','cyr'),
  F('playfair','Playfair Display',800,'Playfair Italic (антиква)','cyr',{s:'italic'}),
  F('caveat','Caveat',700,'Caveat (рукописный)','cyr'),
+ F('marck','Marck Script',400,'Marck Script (рукописный)','cyr'),
  F('anton','Anton',400,'Anton','lat',{fb:'"Oswald"'}),
  F('bebas','Bebas Neue',400,'Bebas Neue','lat',{fb:'"Oswald"'}),
  F('archivo','Archivo Black',400,'Archivo Black','lat',{fb:'"Montserrat"'}),
@@ -215,7 +219,7 @@ const MISSING=[];
  LOCAL.forEach(([label,cands])=>{const hit=cands.find(c=>base.every((b,i)=>Math.abs(w(`"${c}", ${b}`)-bw[i])>0.5));
   if(hit)FONTS.push(F('loc:'+label,hit,800,label,'loc'));else MISSING.push(label)})}
 const ASP={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080],'16:9':[1920,1080]};
-const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,
+const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',grad:'#ff5a1f',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,
  l2:{on:true,text:'пошаговый разбор монтажа',font:'onest',size:50,track:1,upper:false,color:'#ffffff',tpl:'rise',delay:0.5},
  l3:{on:false,text:'Часть 1',font:'tektur',size:40,track:14,upper:true,color:'#ffd400',tpl:'type',delay:0}};
 let o={...DEF};
@@ -255,7 +259,8 @@ function blocks(){
   .filter(b=>b.on&&String(b.text).trim());
 }
 function compose(W,H,scale,mainTp){
- const Ls=blocks().map(b=>{const L=layout(W,H,scale,b);L.key=b.key;L.color=b.color;L.upper=b.upper;L.delay=+b.delay||0;L.tp=b.tpl==='same'?mainTp:(TM[b.tpl]||mainTp);return L});
+ const Ls=blocks().map(b=>{const tp=b.tpl==='same'?mainTp:(TM[b.tpl]||mainTp),lay=b.key==='l1'||b.tpl!=='same'?tp.lay:'';
+  const L=lay&&lay!=='tall'?layoutLock(W,H,scale,b,lay):layout(W,H,scale,b,lay==='tall'?1.75:1);L.key=b.key;L.color=b.color;L.upper=b.upper;L.delay=+b.delay||0;L.tp=tp;return L});
  const gap=o.gap*scale,hs=Ls.map(L=>L.by1-L.by0),total=hs.reduce((a,b)=>a+b,0)+gap*Math.max(0,Ls.length-1);
  let y=clamp(H*o.pos-total/2,H*.03,Math.max(H*.03,H*.97-total));
  Ls.forEach((L,i)=>{const dy=y-L.by0;L.lines.forEach(l=>l.y+=dy);L.words.forEach(w=>w.y+=dy);L.chars.forEach(c=>c.y+=dy);L.by0+=dy;L.by1+=dy;y+=hs[i]+gap});
@@ -264,11 +269,11 @@ function compose(W,H,scale,mainTp){
 const setK=(Ls,k)=>{Ls.k=k;Ls.forEach(L=>L.k=k);return Ls};
 const seqLen=Ls=>Math.max(.1,...Ls.map(L=>L.delay+L.tp.len(L)/o.speed));
 
-function layout(W,H,scale,b){
+function layout(W,H,scale,b,sy=1){
  const f=getFont(b.font);
  let size=b.size*scale;
  const raw=(b.upper?b.text.toUpperCase():b.text)||' ';
- for(let pass=0;pass<3;pass++){
+ for(let pass=0;pass<7;pass++){
   const font=fontStr(f,size);mctx.font=font;
   const ls=b.track*size/100;
   const mw=s=>mctx.measureText(s).width+ls*Math.max(0,s.length-1);
@@ -292,10 +297,11 @@ function layout(W,H,scale,b){
   }
   const widest=Math.max(1,...lines.map(l=>l.reduce((s,u)=>s+u.w,0)+sp*Math.max(0,l.length-1)));
   if(widest>W*0.92&&pass<2){size*=W*0.9/widest;continue}
-  const lineH=size*b.lh;
+  const lineH=size*b.lh*(sy>1?sy*.8:1);
   const total=lines.length*lineH;
+  if(sy>1&&total>H*.66&&pass<5){size*=Math.max(.6,Math.sqrt(H*.62/total));continue}
   const y0=lineH/2;
-  const L={W,H,size,lineH,font,ls,lines:[],words:[],chars:[],k:1};
+  const L={W,H,size,lineH,font,ls,sy,lines:[],words:[],chars:[],k:1};
   lines.forEach((ws,li)=>{
    const lw=ws.reduce((s,u)=>s+u.w,0)+sp*Math.max(0,ws.length-1);
    let x=(W-lw)/2;const y=y0+li*lineH;
@@ -317,28 +323,160 @@ function layout(W,H,scale,b){
  }
 }
 
+/* Компоновка «замок»: акцентные слова во всю ширину, остальные мелко и внахлёст.
+   lock — крупные *акценты*; slot — крупные числа; script — *акценты* рукописные, крупный хвост фразы */
+function layoutLock(W,H,scale,b,mode){
+ const f=getFont(b.font),fs=getFont('marck'),toks=[];let acc=false;
+ String(b.text).split('\n').forEach((para,pi)=>para.split(/\s+/).filter(Boolean).forEach(tk=>{
+  let a=acc;if(tk.startsWith('*')){a=acc=true;tk=tk.slice(1)}
+  if(tk.endsWith('*')){tk=tk.slice(0,-1);acc=false}
+  if(tk)toks.push({raw:tk,c:b.upper?tk.toUpperCase():tk,acc:a,pi})}));
+ if(!toks.length)return layout(W,H,scale,b);
+ if(mode==='slot'&&toks.some(t=>/\d/.test(t.c)))toks.forEach((t,i)=>{t.acc=/\d/.test(t.c)||(/^[₸$€₽£%+]+$/.test(t.c)&&((toks[i-1]&&/\d/.test(toks[i-1].c))||(toks[i+1]&&/\d/.test(toks[i+1].c))))});
+ if(!toks.some(t=>t.acc))(mode==='script'?toks[Math.floor((toks.length-1)/2)]:toks.reduce((m,t)=>t.c.length>m.c.length?t:m)).acc=true;
+ const runs=[];toks.forEach(t=>{const l=runs[runs.length-1];if(l&&l.acc===t.acc&&l.pi===t.pi)l.t.push(t);else runs.push({acc:t.acc,pi:t.pi,t:[t]})});
+ if(mode==='script'){const pl=runs.filter(x=>!x.acc);runs.forEach(x=>x.role=x.acc?'scr':x===pl[pl.length-1]?'big':'sm');
+  runs.forEach(x=>{if(x.acc)x.t.forEach(t=>t.c=t.raw.toLowerCase())})}
+ else runs.forEach(x=>x.role=x.acc?'big':'sm');
+ let base=b.size*scale;mctx.textBaseline='middle';
+ for(let pass=0;;pass++){
+  const rows=[];
+  const mk=(ts,fn,size,role)=>{const font=fontStr(fn,size),ls=role==='scr'?0:b.track*size/100;mctx.font=font;
+   const sp=mctx.measureText(' ').width+ls,ws=ts.map(t=>mctx.measureText(t.c).width+ls*Math.max(0,t.c.length-1));
+   const m=mctx.measureText(ts.map(t=>t.c).join(' '));
+   return{ts,font,size,ls,sp,ws,role,w:ws.reduce((a,c)=>a+c,0)+sp*(ts.length-1),up:m.actualBoundingBoxAscent,dn:m.actualBoundingBoxDescent}};
+  runs.forEach(x=>{
+   if(x.role==='sm'){let cur=[];const s=base*.62;
+    x.t.forEach(t=>{if(cur.length&&mk([...cur,t],f,s,'sm').w>W*.8){rows.push(mk(cur,f,s,'sm'));cur=[]}cur.push(t)});
+    const last=mk(cur,f,s,'sm');rows.push(last.w>W*.88?mk(cur,f,s*W*.88/last.w,'sm'):last);return}
+   const fn=x.role==='scr'?fs:f,cap=base*(x.role==='scr'?1.9:mode==='slot'?3.2:mode==='script'?1.6:2.3),thr=base*(x.role==='scr'?.8:1.05);
+   const fitRow=ts=>{const q=mk(ts,fn,cap,x.role);return q.w>W*.88?mk(ts,fn,cap*W*.88/q.w,x.role):q};
+   const one=fitRow(x.t);
+   if(x.t.length>1&&one.size<thr){let cur=[];x.t.forEach(t=>{if(cur.length&&fitRow([...cur,t]).size<thr){rows.push(fitRow(cur));cur=[]}cur.push(t)});rows.push(fitRow(cur))}else rows.push(one)});
+  let y=0;rows.forEach((q,i)=>{const pr=rows[i-1];
+   if(pr){const h=x=>x.up+x.dn,both=pr.role===q.role,adj=(b.lh-1.05)*base;
+    y+=adj+(both?(q.role==='big'?.05:.22)*Math.min(pr.size,q.size):-(pr.role==='sm'&&q.role==='scr'?.06:q.role==='scr'||pr.role==='scr'?.22:.24)*Math.min(h(pr),h(q)))}
+   q.y=y+q.up;y+=q.up+q.dn});
+  if(y>H*.6&&pass<3){base*=H*.58/y;continue}
+  const L={W,H,size:base,lineH:base*1.2,font:fontStr(f,base),ls:0,sy:1,lines:[],words:[],chars:[],k:1};
+  rows.forEach((q,li)=>{
+   const nx=rows[li+1],pv=rows[li-1];let x=(W-q.w)/2;
+   if(q.role!=='big'){const A=nx&&nx.role==='big'?nx:pv&&pv.role==='big'?pv:null;
+    if(A&&A.w>q.w*1.15){const ax=(W-A.w)/2;x=A===nx?ax+(A.w-q.w)*.2:ax+(A.w-q.w)*.85}
+    else if(q.role==='scr'&&!A)x+=W*.06}
+   x=clamp(x,W*.05,Math.max(W*.05,W*.95-q.w));
+   const R=Object.create(L);R.font=q.font;R.size=q.size;R.ls=q.ls;
+   const ln={x,y:q.y,w:q.w,li,role:q.role,up:q.up,dn:q.dn,words:[],chars:[]};mctx.font=q.font;
+   q.ts.forEach((t,ti)=>{const wd={c:t.c,x,y:q.y,w:q.ws[ti],acc:t.acc,li,i:L.words.length,L:R,ln,role:q.role,chars:[]};
+    for(let i=0;i<t.c.length;i++){const ch={c:t.c[i],x:x+mctx.measureText(t.c.slice(0,i)).width+q.ls*i,y:q.y,w:mctx.measureText(t.c[i]).width,acc:t.acc,li,wi:wd.i,i:L.chars.length,L:R,ln,role:q.role};
+     wd.chars.push(ch);ln.chars.push(ch);L.chars.push(ch)}
+    ln.words.push(wd);L.words.push(wd);x+=q.ws[ti]+q.sp});
+   L.lines.push(ln)});
+  L.bx0=Math.min(...L.lines.map(l=>l.x));L.bx1=Math.max(...L.lines.map(l=>l.x+l.w));L.by0=0;L.by1=y;
+  L.z=[...L.words].sort((a,c)=>(a.role==='big'?0:1)-(c.role==='big'?0:1)||a.i-c.i);
+  return L;
+ }
+}
+
+/* цвет и смаз */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t,al=1)=>{const A=rgb(a),B=rgb(b);return`rgba(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')},${al})`};
+const zw=L=>L.z||L.words, SZ=(u,L)=>(u.L||L).size;
+const box=(u,L)=>u.ln||L.lines[u.li];
+/* градиент в координатах строки, чтобы цвет шёл через всё слово, а не через каждую букву */
+const lineGrad=(ln,S,x0,y0,x1,y1,stops)=>(cx,cy,ctx)=>{const g=ctx.createLinearGradient(ln.x+ln.w*x0-cx,ln.y+S*y0-cy,ln.x+ln.w*x1-cx,ln.y+S*y1-cy);
+ stops.forEach(([o,c])=>g.addColorStop(clamp(o),c));return g};
+/* направленный смаз копиями: работает и там, где у canvas нет filter */
+function smear(ctx,L,u,p,vx,vy){const d=Math.hypot(vx,vy),S=SZ(u,L);if(d<S*.015){gl(ctx,L,u,p);return}
+ const n=13,a=(p.a??1);for(let j=0;j<n;j++){const q=j/(n-1)-.5,w=1-Math.abs(q)*1.5;gl(ctx,L,u,{...p,plain:true,a:a*.3*w,dx:(p.dx||0)+vx*q,dy:(p.dy||0)+vy*q})}}
+
 function paint(ctx,L,c,col,mode,plain){
  ctx.font=L.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
- if(mode==='stroke'){ctx.lineWidth=L.size*.028;ctx.strokeStyle=col;ctx.strokeText(c,0,0);return}
+ if(mode==='stroke'||mode==='thin'){ctx.lineWidth=L.size*(mode==='thin'?.011:.028);ctx.strokeStyle=col;ctx.strokeText(c,0,0);return}
  if(!plain&&o.shadow){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=L.size*.22*L.k;ctx.shadowOffsetY=L.size*.05*L.k}
  if(!plain&&o.stroke>0){ctx.lineWidth=L.size*o.stroke/50;ctx.strokeStyle=o.strokeCol;ctx.strokeText(c,0,0);ctx.shadowColor='transparent'}
  ctx.fillStyle=col;ctx.fillText(c,0,0);
 }
 function gl(ctx,L,u,p={}){
+ if(u.L)L=u.L;
  const a=p.a??1;if(a<=0.002)return;
  ctx.save();ctx.globalAlpha*=a;
  ctx.translate(u.x+u.w/2+(p.dx||0),u.y+(p.dy||0));
  if(p.r)ctx.rotate(p.r);
- const s=p.s??1;ctx.scale(s*(p.sx??1),s*(p.sy??1));
+ const s=p.s??1;ctx.scale(s*(p.sx??1),s*(p.sy??1)*(L.sy||1));
  if(p.blur>0.3)ctx.filter=`blur(${p.blur.toFixed(1)}px)`;
- const col=p.col||(u.acc?o.accent:L.color);
- if(u.chars&&L.ls&&p.c==null){const cx=u.x+u.w/2;u.chars.forEach(ch=>{ctx.save();ctx.translate(ch.x+ch.w/2-cx,0);paint(ctx,L,ch.c,col,p.mode,p.plain);ctx.restore()})}
- else paint(ctx,L,p.c??u.c,col,p.mode,p.plain);
+ const cl=p.col||(u.acc?o.accent:L.color),col=x=>typeof cl==='function'?cl(x,u.y,ctx):cl;
+ if(u.chars&&L.ls&&p.c==null){const cx=u.x+u.w/2;u.chars.forEach(ch=>{ctx.save();ctx.translate(ch.x+ch.w/2-cx,0);paint(ctx,L,ch.c,col(ch.x+ch.w/2),p.mode,p.plain);ctx.restore()})}
+ else paint(ctx,L,p.c??u.c,col(u.x+u.w/2),p.mode,p.plain);
  ctx.restore();
 }
 const all=(ctx,L,p)=>L.chars.forEach(u=>gl(ctx,L,u,p));
 
 const T=[
+ {id:'smear',nw:1,lay:'lock',n:'Смаз-замок',d:'Слова влетают сбоку со смазом и встают в плотный блок, *акцент* крупно с градиентом',
+  len:L=>L.words.length*.1+.38,
+  draw(ctx,L,t){zw(L).forEach(u=>{const s=u.i*.1,p=P(t,s,.38),S=SZ(u,L);if(p<=0)return;
+   const e=E.quart(p),dir=u.li%2?1:-1,ln=box(u,L),v=(1-p)**3;
+   const col=u.acc?lineGrad(ln,S,-.05,-.3,1.05,.3,[[0,o.accent],[.45+.12*Math.sin(t*1.6),o.grad],[1,o.accent]]):undefined;
+   smear(ctx,L,u,{dx:dir*(1-e)*L.W*.5,col,a:clamp(p*5)},v*L.W*.55,0)})}},
+ {id:'sweep',nw:1,lay:'lock',n:'Обвал и волна цвета',d:'Буквы падают со смазом, потом по тексту проходит волна второго цвета',
+  len:L=>L.chars.length*.022+.42,
+  draw(ctx,L,t){const end=this.len(L);
+   zw(L).forEach(w=>w.chars.forEach(u=>{const p=P(t,u.i*.022,.42),S=SZ(u,L);if(p<=0)return;
+    const e=E.quart(p),ln=box(u,L),c0=u.acc?o.accent:L.color,c1=u.acc?L.color:o.accent;
+    const c=((t-end-.15)%2.4)/.9,m=-.3+c*1.6,on=t>end+.15&&c<1;
+    const col=on?lineGrad(ln,S,0,0,1,0,[[m-.28,c0],[m,c1],[m+.28,c0]]):c0;
+    smear(ctx,L,u,{dy:-(1-e)*S*1.3,col,a:clamp(p*4)},0,(1-p)**3*S*1.6)}))}},
+ {id:'chroma',nw:1,lay:'lock',n:'Градиент внахлёст',d:'Мелкая строка лежит на огромном слове, внутри букв медленно плывёт градиент',
+  len:L=>L.lines.length*.16+.6,
+  draw(ctx,L,t){zw(L).forEach(u=>{const p=P(t,u.li*.16,.6),e=E.expo(p),S=SZ(u,L);if(p<=0)return;const ln=box(u,L),k=.14*Math.sin(t*1.1);
+   const deep=mix(o.accent,'#000000',.45),col=u.acc?lineGrad(ln,S,-.1+k,-.5,1.1+k,.5,[[0,deep],[.3,o.accent],[.52,o.grad],[.6,mix(o.grad,'#000000',.3)],[.78,o.grad],[1,mix(o.grad,'#ffffff',.35)]]):undefined;
+   gl(ctx,L,u,{dy:-(1-e)*S*(u.acc?.45:.8),a:E.cub(clamp(p*1.6)),col})})}},
+ {id:'metal',nw:1,lay:'lock',n:'Металл',d:'Буквы разворачиваются ребром и застывают металлом, по слову бежит блик',
+  len:L=>L.chars.length*.03+.5,
+  draw(ctx,L,t){const end=this.len(L);
+   zw(L).forEach(w=>{if(!w.acc){const p=P(t,w.chars[0].i*.03,.4);gl(ctx,L,w,{a:p,dy:(1-E.cub(p))*SZ(w,L)*.4});return}
+    const ln=box(w,L),S=SZ(w,L),a=o.accent,D=x=>mix(a,'#1a0f00',x),Lt=x=>mix(a,'#ffffff',x);
+    const body=lineGrad(ln,S,0,-.38,.02,.38,[[0,Lt(.75)],[.2,Lt(.15)],[.44,D(.28)],[.5,D(.46)],[.53,Lt(.85)],[.72,a],[1,D(.32)]]);
+    const c=((t-end+.35)%2.6)/.8,m=-.25+c*1.5;
+    w.chars.forEach(u=>{const p=P(t,u.i*.03,.5);if(p<=0)return;const e=E.cub(p),q={sx:Math.max(.04,e)};
+     gl(ctx,L,u,{...q,col:body});
+     gl(ctx,L,u,{...q,col:lineGrad(ln,S,0,-.38,0,.38,[[0,Lt(.95)],[.5,D(.25)],[1,D(.7)]]),mode:'thin',plain:true});
+     if(p<1)gl(ctx,L,u,{...q,col:'#ffffff',a:1-e,plain:true});
+     if(t>end-.35&&c<1)gl(ctx,L,u,{...q,plain:true,col:lineGrad(ln,S,0,.35,1,-.35,[[m-.13,'rgba(255,255,255,0)'],[m,'rgba(255,255,255,.95)'],[m+.13,'rgba(255,255,255,0)']])})})})}},
+ {id:'tall',nw:1,lay:'tall',n:'Высокие буквы',d:'Вытянутый гротеск проступает слева направо. Сильнее всего с узким шрифтом: Oswald, Bebas',
+  len:L=>L.chars.length*.045+.45,
+  draw(ctx,L,t){L.chars.forEach(u=>{const p=P(t,u.i*.045,.45);if(p<=0)return;const e=E.cub(p);
+   smear(ctx,L,u,{a:p,dx:(1-e)*L.size*.5,sy:.82+.18*e},(1-e)*L.size*.9,0)})}},
+ {id:'script',nw:1,lay:'script',n:'Рукопись и гротеск',d:'*Акцент* пишется от руки, финал фразы вылетает крупно',
+  len:L=>L.lines.length*.28+.5,
+  draw(ctx,L,t){zw(L).forEach(u=>{const s=u.li*.28,S=SZ(u,L);
+   if(u.role==='scr'){const ln=u.ln,p=P(t,s,.55),e=p*p*(3-2*p);if(p<=0)return;ctx.save();ctx.beginPath();const x0=ln.x-S*.3,x=x0+(ln.w+S*.9)*e;
+    ctx.moveTo(x0,ln.y-S);ctx.lineTo(x+S*.15,ln.y-S);ctx.lineTo(x-S*.15,ln.y+S);ctx.lineTo(x0,ln.y+S);ctx.closePath();if(p<1)ctx.clip();gl(ctx,L,u);ctx.restore();return}
+   const p=P(t,s,.4),e=E.quart(p);if(p<=0)return;
+   if(u.role==='big')smear(ctx,L,u,{a:clamp(p*3),sy:.35+.65*e},(1-p)**3*S*2.2,0);
+   else gl(ctx,L,u,{a:p,dy:(1-e)*S*.4})})}},
+ {id:'slot',nw:1,lay:'slot',n:'Счётчик',d:'Цифры прокручиваются барабаном: цены, сроки, проценты. Без цифр крутятся буквы *акцента*',
+  len:L=>Math.max(.5,L.chars.filter(u=>u.acc).length*.07+1),
+  draw(ctx,L,t){let n=0;const idx=new Map();L.chars.forEach(u=>{if(u.acc)idx.set(u,n++)});
+   zw(L).forEach(w=>{if(!w.acc){const p=P(t,w.li*.1,.45);gl(ctx,L,w,{a:p,dy:(1-E.cub(p))*SZ(w,L)*.4});return}
+    const ln=box(w,L),S=SZ(w,L),col=lineGrad(ln,S,0,-.4,0,.4,[[0,o.accent],[1,o.grad]]);
+    w.chars.forEach(u=>{const i=idx.get(u),p=P(t,0,.9+i*.07),dg=/\d/.test(u.c),lt=/\p{L}/u.test(u.c);
+     if(p>=1||(!dg&&!lt)){gl(ctx,L,u,{col,a:clamp(t*5)});return}
+     const N=10+(i%3)*4,v=E.quart(p)*N,k=Math.floor(v),fr=v-k,H=S*1.05,q=N-k;
+     const at=j=>j<=0?u.c:dg?String(((+u.c-j)%10+10)%10):(L.upper?SET[Math.floor(rnd(i*7+j)*33)]:SET[Math.floor(rnd(i*7+j)*33)].toLowerCase());
+     ctx.save();ctx.beginPath();ctx.rect(u.x-S*.06,u.y-H*.5,u.w+S*.12,H);ctx.clip();
+     const vel=(1-p)**3*S*1.2;
+     smear(ctx,L,u,{c:at(q),dy:fr*H,col,a:clamp(t*5)},0,vel);smear(ctx,L,u,{c:at(q-1),dy:(fr-1)*H,col,a:clamp(t*5)},0,vel);ctx.restore()})})}},
+ {id:'tiles',nw:1,lay:'lock',n:'Сетка',d:'Кадр делится на ячейки, текст собирается в них по кускам',
+  len:()=>1.15,
+  draw(ctx,L,t){if(t>=1.15){zw(L).forEach(u=>gl(ctx,L,u));return}
+   const pad=L.size*.35,x0=L.bx0-pad,y0=L.by0-pad,bw=L.bx1-L.bx0+pad*2,bh=L.by1-L.by0+pad*2,nx=6,ny=Math.max(2,Math.round(bh/(bw/nx))),cw=bw/nx,ch=bh/ny;
+   for(let a=0;a<nx;a++)for(let b=0;b<ny;b++){const r=rnd(a*31+b*57+3),p=P(t,r*.6,.5);if(p<=0)continue;const e=E.quart(p),X=x0+a*cw,Y=y0+b*ch;
+    ctx.save();ctx.beginPath();ctx.rect(X,Y,cw+.6,ch+.6);ctx.clip();const hv=(a+b)%2,dx=hv?(1-e)*cw:0,dy=hv?0:(1-e)*ch;
+    zw(L).forEach(w=>w.chars.forEach(u=>{const S=SZ(u,L);if(u.x+u.w+dx<X-S*.4||u.x+dx>X+cw+S*.4||u.y+dy+S*.9<Y||u.y+dy-S*.9>Y+ch)return;gl(ctx,L,u,{dx,dy})}));ctx.restore()}
+   const g=clamp(t*6)*(1-P(t,.7,.4));if(g>0){ctx.globalAlpha=g*.8;ctx.strokeStyle=o.accent;ctx.lineWidth=2;ctx.beginPath();const gx=E.cub(P(t,0,.45));
+    for(let a=0;a<=nx;a++){ctx.moveTo(x0+a*cw,y0);ctx.lineTo(x0+a*cw,y0+bh*gx)}for(let b=0;b<=ny;b++){ctx.moveTo(x0,y0+b*ch);ctx.lineTo(x0+bw*gx,y0+b*ch)}ctx.stroke();ctx.globalAlpha=1}}},
  {id:'pop',n:'Поп по словам',d:'Слова выпрыгивают с овершутом — стиль субтитров блогеров',
   len:L=>L.words.length*.11+.35,
   draw(ctx,L,t){L.words.forEach((u,i)=>{const p=P(t,i*.11,.35);gl(ctx,L,u,{s:.35+.65*E.back(p),a:clamp(p*3)})})}},
@@ -481,12 +619,12 @@ let L=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,T0=0,
 const reduce=!playing;
 
 const gal=$('gal');
-gal.innerHTML=T.map(x=>`<button class="card" data-id="${x.id}" aria-pressed="false"><canvas width="360" height="270"></canvas><b>${x.n}</b><span>${x.d}</span></button>`).join('');
+gal.innerHTML=T.map(x=>`<button class="card" data-id="${x.id}" aria-pressed="false"><canvas width="360" height="270"></canvas><b>${x.n}${x.nw?' <i>новый</i>':''}</b><span>${x.d}</span></button>`).join('');
 const cards=[...gal.querySelectorAll('.card')].map(b=>({b,tp:TM[b.dataset.id],ctx:b.querySelector('canvas').getContext('2d'),vis:true,L:null,hover:false}));
 const io=new IntersectionObserver(es=>es.forEach(e=>{const c=cards.find(c=>c.b===e.target);if(c)c.vis=e.isIntersecting}));
 cards.forEach(c=>{io.observe(c.b);c.b.onclick=()=>{o.tpl=c.tp.id;T0=0;playing=true;sync()};c.b.onmouseenter=()=>c.hover=true;c.b.onmouseleave=()=>c.hover=false});
 
-const fields=['text','font','size','track','lh','pos','color','accent','boxInk','stroke','strokeCol','upper','shadow','out','safeOn','dur','speed','fps','aspect','bg','mbg','gap'];
+const fields=['text','font','size','track','lh','pos','color','accent','grad','boxInk','stroke','strokeCol','upper','shadow','out','safeOn','dur','speed','fps','aspect','bg','mbg','gap'];
 const NUM=['size','track','lh','pos','stroke','dur','speed','gap','delay'];
 const binds=[];
 const bind=(el,get,set,num)=>{binds.push(()=>{const v=get();if(el.type==='checkbox')el.checked=!!v;else el.value=v});
@@ -617,7 +755,7 @@ async function png(c){
  chunk('IHDR',ih);chunk('IDAT',z);chunk('IEND',new Uint8Array(0));
  const n=out.reduce((s,b)=>s+b.length,0),r=new Uint8Array(n);let p=0;out.forEach(b=>{r.set(b,p);p+=b.length});return r;
 }
-async function fontsReady(){try{await Promise.all(blocks().map(b=>document.fonts.load(fontStr(getFont(b.font),100),b.text+b.text.toUpperCase()+SET)))}catch(e){}}
+async function fontsReady(){try{await document.fonts.load(fontStr(getFont('marck'),100),o.text.toLowerCase());await Promise.all(blocks().map(b=>document.fonts.load(fontStr(getFont(b.font),100),b.text+b.text.toUpperCase()+SET)))}catch(e){}}
 function exportCtx(){const [W,H]=ASP[o.aspect];const c=document.createElement('canvas');c.width=W;c.height=H;const XL=setK(compose(W,H,1,TM[o.tpl]),1);return{c,ctx:c.getContext('2d',{willReadFrequently:true}),XL,W,H}}
 const slug=()=>(o.text.replace(/\*/g,'').trim().split(/\s+/).slice(0,3).join('-').replace(/[^\p{L}\p{N}-]/gu,'')||'title').toLowerCase();
 const btns=['bZip','bMp4','bPng'].map($);
