@@ -29,7 +29,7 @@ main{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;pa
 .view.check{background:repeating-conic-gradient(#2b2b31 0 25%,#1d1d22 0 50%) 0 0/28px 28px}
 .view.frame{background:radial-gradient(120% 70% at 30% 20%,#6d7f8c 0,#2c3a44 45%,#0e1418 100%)}
 .view.frame::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 35% at 70% 75%,rgba(231,170,120,.55),transparent 70%),linear-gradient(transparent 55%,rgba(0,0,0,.55))}
-.view.black{background:#000}.view.green{background:#00b140}.view.white{background:#f4f4f4}
+.view.black,.view.media{background:#000}.view.green{background:#00b140}.view.white{background:#f4f4f4}
 #dock{position:fixed;inset:0 0 auto;z-index:20;display:none;gap:8px;justify-content:center;height:clamp(120px,28vh,236px);padding:8px max(4vw,16px);background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 #dock .view{position:relative;height:100%;overflow:hidden;border-radius:10px;border:0;padding:0;min-height:0}
 #dock canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -92,7 +92,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
 <body>
 <header>
   <h1>HOOK</h1>
-  <p>Выбери анимацию, впиши заголовок, выгрузи с прозрачностью — и клади поверх видео в монтаже. Слово в *звёздочках* выделяется акцентом, а в новых шаблонах становится крупным.</p>
+  <p>Выбери анимацию, впиши заголовок, выгрузи с прозрачностью — и клади поверх видео в монтаже. Или загрузи свой ролик и получи готовый MP4 с титром. Слово в *звёздочках* выделяется акцентом, а в новых шаблонах становится крупным.</p>
 </header>
 <div id="dock">
   <button id="dFull" class="view frame" type="button" aria-label="Вернуться к большому превью"><canvas></canvas></button>
@@ -109,6 +109,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
         <button id="bMp4">MP4</button>
         <button id="bPng">Кадр PNG</button>
       </div>
+      <button id="bStop" type="button" hidden>Остановить экспорт</button>
       <div id="bar"><i></i></div>
       <div id="st">PNG-секвенция — прозрачный фон, для DaVinci, Premiere, After Effects. MP4 — на фоне из настроек, для CapCut.</div>
       <div id="ready" hidden>
@@ -153,8 +154,20 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
       <label>Скорость анимации <span id="speedV"></span><input id="speed" type="range" min="0.5" max="2" step="0.05"></label>
       <label>Кадров в секунду<select id="fps"><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
       <label>Формат кадра<select id="aspect"><option value="9:16">9:16 — 1080×1920</option><option value="4:5">4:5 — 1080×1350</option><option value="1:1">1:1 — 1080×1080</option><option value="16:9">16:9 — 1920×1080</option></select></label>
-      <label>Фон превью<select id="bg"><option value="frame">Имитация кадра</option><option value="check">Прозрачность</option><option value="black">Чёрный</option><option value="green">Хромакей</option><option value="white">Белый</option></select></label>
-      <label>Фон для MP4<select id="mbg"><option value="#00b140">Хромакей зелёный</option><option value="#000000">Чёрный (режим Screen)</option><option value="#ffffff">Белый (режим Multiply)</option></select></label>
+      <label>Фон превью<select id="bg"><option value="frame">Имитация кадра</option><option value="check">Прозрачность</option><option value="black">Чёрный</option><option value="green">Хромакей</option><option value="white">Белый</option><option value="media">Свой исходник (видео или фото)</option></select></label>
+      <label id="mbgL">Фон для MP4<select id="mbg"><option value="#00b140">Хромакей зелёный</option><option value="#000000">Чёрный (режим Screen)</option><option value="#ffffff">Белый (режим Multiply)</option></select></label>
+      <fieldset class="ly wide" id="src"><legend style="font-size:15px">Свой исходник</legend>
+        <button class="wide" id="mPick" type="button">Загрузить видео или фото</button>
+        <input id="mFile" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm" hidden>
+        <small class="h wide" id="mNote">Титр ляжет прямо на твой кадр, и можно выгрузить готовый ролик. Файл обрабатывается на этом устройстве и никуда не отправляется.</small>
+        <label class="mv">Титр появляется на <span id="mStV"></span><input id="mSt" type="range" min="0" max="1" step="0.05" value="0"></label>
+        <button class="mv" id="mHere" type="button">Поставить титр на текущий момент</button>
+        <label class="mm">Вписать в кадр<select id="mFit"><option value="cover">Заполнить, лишнее обрезать</option><option value="contain">Целиком, с чёрными полями</option></select></label>
+        <label class="mm" id="mShL">Сдвиг обрезки<input id="mSh" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+        <label class="mv">Что выгружать в MP4<select id="mCut"><option value="all">Весь ролик</option><option value="title">Только отрезок с титром</option></select></label>
+        <label class="ck mv"><input id="mSnd" type="checkbox"> Звук в превью</label>
+        <button class="mm" id="mDel" type="button">Убрать исходник</button>
+      </fieldset>
       <small class="h wide" id="hint"></small>
     </form>
   </section>
@@ -225,6 +238,7 @@ const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',fo
 let o={...DEF};
 try{const sv=JSON.parse(localStorage.getItem('reelsTitles.v1')||'{}');Object.assign(o,sv);o.l2={...DEF.l2,...(sv.l2||{})};o.l3={...DEF.l3,...(sv.l3||{})}}catch(e){}
 if(typeof o.font==='number')o.font=['mont9','mont9i','unb8','inter8','oswald','rubik','manrope','russo','playfair','caveat'][o.font]||'mont9';
+if(o.bg==='media')o.bg='frame';
 const getFont=id=>FONTS.find(f=>f.id===id)||FONTS[0];
 const curFont=()=>getFont(o.font);
 /* готовые пары: [заголовок, подзаголовок, надзаголовок] */
@@ -568,8 +582,10 @@ const TM=Object.fromEntries(T.map(x=>[x.id,x]));
 
 function render(ctx,Ls,T0,dur,bg){
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
- if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}
+ if(bg&&typeof bg!=='function'){ctx.fillStyle=bg;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}
  ctx.setTransform(Ls.k,0,0,Ls.k,0,0);
+ if(typeof bg==='function'){ctx.save();bg(ctx);ctx.restore()}
+ if(dur&&(T0<0||T0>dur))return;
  const sp=o.speed,ol=dur?Math.min(.5,dur*.3,...Ls.map(L=>L.tp.len(L)/sp*.6)):0;
  Ls.forEach(L=>{const il=L.tp.len(L)/sp;let t=T0-L.delay;
   if(o.out&&dur&&T0>dur-ol)t=Math.min(t,il*(dur-T0)/ol);
@@ -615,14 +631,14 @@ $('ufont').onchange=async e=>{for(const file of e.target.files){
   try{const db=await IDB();db.transaction('fonts','readwrite').objectStore('fonts').put(rec)}catch(x){}
  }catch(x){$('fnote').textContent='Не удалось прочитать шрифт '+file.name}}
  e.target.value='';fontSelect();sync()};
-let L=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,T0=0,last=performance.now();
+let rec=false,L=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,T0=0,last=performance.now();
 const reduce=!playing;
 
 const gal=$('gal');
 gal.innerHTML=T.map(x=>`<button class="card" data-id="${x.id}" aria-pressed="false"><canvas width="360" height="270"></canvas><b>${x.n}${x.nw?' <i>новый</i>':''}</b><span>${x.d}</span></button>`).join('');
 const cards=[...gal.querySelectorAll('.card')].map(b=>({b,tp:TM[b.dataset.id],ctx:b.querySelector('canvas').getContext('2d'),vis:true,L:null,hover:false}));
 const io=new IntersectionObserver(es=>es.forEach(e=>{const c=cards.find(c=>c.b===e.target);if(c)c.vis=e.isIntersecting}));
-cards.forEach(c=>{io.observe(c.b);c.b.onclick=()=>{o.tpl=c.tp.id;T0=0;playing=true;sync()};c.b.onmouseenter=()=>c.hover=true;c.b.onmouseleave=()=>c.hover=false});
+cards.forEach(c=>{io.observe(c.b);c.b.onclick=()=>{o.tpl=c.tp.id;jump(off());playing=true;sync()};c.b.onmouseenter=()=>c.hover=true;c.b.onmouseleave=()=>c.hover=false});
 
 const fields=['text','font','size','track','lh','pos','color','accent','grad','boxInk','stroke','strokeCol','upper','shadow','out','safeOn','dur','speed','fps','aspect','bg','mbg','gap'];
 const NUM=['size','track','lh','pos','stroke','dur','speed','gap','delay'];
@@ -633,6 +649,48 @@ fields.forEach(id=>bind($(id),()=>o[id],v=>o[id]=id==='dur'?clamp(v,.5,15):v,NUM
 LAY.forEach(([k])=>['on','text','font','size','track','color','tpl','delay','upper'].forEach(f=>bind($(k+f),()=>o[k][f],v=>o[k][f]=v,NUM.includes(f))));
 const bindAll=()=>binds.forEach(f=>f());
 bindAll();
+
+/* ---------- свой исходник под титром ---------- */
+let M=null; /* {kind:'video'|'image', el, w, h, file, url, start} */
+const act=()=>!!M&&o.bg==='media', vid=()=>act()&&M.kind==='video';
+const total=()=>vid()?M.el.duration:o.dur, off=()=>vid()?M.start:0;
+const jump=t=>{T0=t;if(vid())M.el.currentTime=clamp(t,0,Math.max(0,M.el.duration-.03))};
+function place(sw,sh){const [W,H]=ASP[o.aspect],s=$('mFit').value==='cover'?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh),w=sw*s,h=sh*s,q=+$('mSh').value;return[(W-w)*(w>W+1?q:.5),(H-h)*(h>H+1?q:.5),w,h]}
+/* put рисует картинку в прямоугольник x,y,w,h */
+const under=(sw,sh,put)=>ctx=>{const [W,H]=ASP[o.aspect];ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);put(ctx,...place(sw,sh))};
+const mediaBg=()=>act()?under(M.w,M.h,(ctx,x,y,w,h)=>ctx.drawImage(M.el,x,y,w,h)):null;
+const once=(el,ok)=>new Promise((res,rej)=>{el.addEventListener(ok,res,{once:true});el.addEventListener('error',()=>rej(new Error('format')),{once:true})});
+function dropMedia(){if(!M)return;if(M.kind==='video'){M.el.pause();M.el.removeAttribute('src');M.el.load();M.el.remove()}URL.revokeObjectURL(M.url);M=null}
+async function loadMedia(file){
+ const isV=/^video\//.test(file.type)||/\.(mp4|mov|m4v|webm)$/i.test(file.name),url=URL.createObjectURL(file);
+ $('mNote').textContent='Открываю '+file.name+'…';
+ let el;
+ try{
+  if(isV){el=document.createElement('video');el.muted=true;el.loop=true;el.playsInline=true;el.preload='auto';el.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(el);
+   const w=once(el,'loadeddata');el.src=url;el.load();await w;
+   if(!isFinite(el.duration)){const d=once(el,'seeked');el.currentTime=1e7;await d;el.currentTime=0}
+   if(!el.videoWidth||!isFinite(el.duration))throw new Error('format')}
+  else{el=new Image();const w=once(el,'load');el.src=url;await w}
+ }catch(e){if(isV&&el)el.remove();URL.revokeObjectURL(url);
+  $('mNote').textContent='Браузер не смог открыть '+file.name+'. '+(isV?'Чаще всего это HEVC или ProRes: сохрани ролик в MP4 (H.264) и загрузи снова.':'Сохрани фото в JPG или PNG и загрузи снова.');
+  if(!M&&o.bg==='media'){o.bg='frame';bindAll();sync()}return}
+ dropMedia();
+ M={kind:isV?'video':'image',el,w:isV?el.videoWidth:el.naturalWidth,h:isV?el.videoHeight:el.naturalHeight,file,url,start:0};
+ const q=M.w/M.h;o.aspect=Object.keys(ASP).reduce((a,b)=>Math.abs(Math.log(ASP[b][0]/ASP[b][1]/q))<Math.abs(Math.log(ASP[a][0]/ASP[a][1]/q))?b:a);
+ o.bg='media';$('mSh').value=.5;
+ if(isV){el.muted=!$('mSnd').checked;$('mSt').max=Math.max(0,el.duration-.5).toFixed(2);$('mSt').value=0}
+ $('mNote').textContent=`${file.name} — ${M.w}×${M.h}${isV?`, ${el.duration.toFixed(1)} с`:''}. Формат кадра выставлен под исходник. Файл никуда не отправляется.`;
+ bindAll();jump(0);playing=true;sync();
+}
+$('mPick').onclick=()=>$('mFile').click();
+$('mFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadMedia(f);};
+$('mFile').addEventListener('cancel',()=>{if(!M&&o.bg==='media'){o.bg='frame';bindAll();sync()}});
+$('bg').addEventListener('change',()=>{if(o.bg==='media'&&!M)$('mFile').click()});
+$('mDel').onclick=()=>{dropMedia();o.bg='frame';T0=0;$('mNote').textContent='Исходник убран. Можно загрузить другой.';bindAll();sync()};
+$('mSt').oninput=()=>{if(!M)return;M.start=+$('mSt').value;jump(Math.max(0,M.start-.1));sync()};
+$('mHere').onclick=()=>{if(!M)return;M.start=clamp(T0,0,+$('mSt').max);$('mSt').value=M.start;jump(M.start);playing=true;sync()};
+$('mFit').onchange=$('mSh').oninput=$('mCut').onchange=()=>sync();
+$('mSnd').onchange=()=>{if(M&&M.kind==='video')M.el.muted=!$('mSnd').checked};
 
 function relayout(){
  const [W,H]=ASP[o.aspect];
@@ -645,11 +703,15 @@ function sync(){
  const [W,H]=ASP[o.aspect];
  stage.style.aspectRatio=`${W}/${H}`;
  stage.style.height=W>H?'auto':'';stage.style.width=W>H?'min(100%,720px)':'';
- stage.className='view '+o.bg;dFull.className=dZoom.className='view '+o.bg;
+ const vb=o.bg==='media'&&!M?'frame':o.bg;stage.className='view '+vb;dFull.className=dZoom.className='view '+vb;
+ document.querySelectorAll('#src .mm').forEach(e=>e.hidden=!act());document.querySelectorAll('#src .mv').forEach(e=>e.hidden=!vid());
+ $('mPick').textContent=M?'Заменить исходник':'Загрузить видео или фото';$('mbgL').hidden=act();
+ if(M){$('mStV').textContent=M.start.toFixed(2)+' с';const [,,w,h]=place(M.w,M.h);$('mShL').hidden=!act()||(w<=W+1&&h<=H+1)}
+ $('bMp4').textContent=act()?'Готовое видео MP4':'MP4';$('bPng').textContent=act()?'Готовый кадр PNG':'Кадр PNG';$('bZip').textContent=act()?'Только титр, с альфой':'PNG-секвенция с альфой';
  dFull.style.aspectRatio=`${W}/${H}`;dZoom.hidden=W>=H;$('safe').classList.toggle('on',!!o.safeOn&&o.aspect==='9:16');
  relayout();
  cards.forEach(c=>c.b.setAttribute('aria-pressed',c.tp.id===o.tpl));
- $('time').max=o.dur;
+ $('time').max=total();
  [['size',o.size+' px'],['track',o.track+'%'],['lh',(+o.lh).toFixed(2)],['pos',Math.round(o.pos*100)+'%'],['stroke',o.stroke],['speed','×'+(+o.speed).toFixed(2)],['gap',o.gap+' px'],
   ...LAY.flatMap(([k])=>[[k+'size',o[k].size+' px'],[k+'track',o[k].track+'%'],[k+'delay',(+o[k].delay).toFixed(2)+' с']])].forEach(([k,v])=>$(k+'V').textContent=v);
  LAY.forEach(([k])=>$(k+'on').closest('fieldset').classList.toggle('off',!o[k].on));
@@ -678,15 +740,16 @@ function drawDock(){
 }
 const play=$('play'),time=$('time');
 play.onclick=()=>{playing=!playing;last=performance.now()};
-time.oninput=()=>{playing=false;T0=+time.value};
+time.oninput=()=>{playing=false;jump(+time.value)};
 let cardTick=0;
 function frame(now){
  const dt=(now-last)/1000;last=now;
- if(playing){T0+=dt;if(T0>o.dur)T0=0}
+ if(vid()){const v=M.el;if(playing&&!rec){if(v.paused)v.play().catch(()=>{v.muted=true;$('mSnd').checked=false})}else if(!v.paused)v.pause();if(playing||!v.seeking)T0=v.currentTime}
+ else{if(M&&M.kind==='video'&&!M.el.paused)M.el.pause();if(playing){T0+=dt;if(T0>o.dur)T0=0}}
  play.textContent=playing?'❚❚':'▶';play.setAttribute('aria-label',playing?'Пауза':'Играть');
  time.value=T0;$('tl').textContent=T0.toFixed(2)+' с';
  dPlay.textContent=play.textContent;dPlay.setAttribute('aria-label',playing?'Пауза':'Играть');
- if(L){render(cx,L,T0,o.dur);drawDock()}
+ if(L){render(cx,L,T0-off(),o.dur,mediaBg());drawDock()}
  if(now-cardTick>40){cardTick=now;
   cards.forEach((c,i)=>{if(!c.vis||!c.L)return;const il=seqLen(c.L);
    const t=(reduce&&!c.hover)?il+1:(now/1000+i*.37)%(il+1.3);render(c.ctx,c.L,t,0)})}
@@ -759,7 +822,7 @@ async function fontsReady(){try{await document.fonts.load(fontStr(getFont('marck
 function exportCtx(){const [W,H]=ASP[o.aspect];const c=document.createElement('canvas');c.width=W;c.height=H;const XL=setK(compose(W,H,1,TM[o.tpl]),1);return{c,ctx:c.getContext('2d',{willReadFrequently:true}),XL,W,H}}
 const slug=()=>(o.text.replace(/\*/g,'').trim().split(/\s+/).slice(0,3).join('-').replace(/[^\p{L}\p{N}-]/gu,'')||'title').toLowerCase();
 const btns=['bZip','bMp4','bPng'].map($);
-const busy=b=>btns.forEach(x=>x.disabled=b);
+const busy=b=>{rec=b;btns.forEach(x=>x.disabled=b)};
 
 $('bZip').onclick=async()=>{busy(true);try{await fontsReady();
  const {c,ctx,XL,W,H}=exportCtx(),fps=+o.fps,N=Math.round(o.dur*fps),files=[],base=`${slug()}_${o.tpl}_${W}x${H}_${fps}fps`;
@@ -768,12 +831,30 @@ $('bZip').onclick=async()=>{busy(true);try{await fontsReady();
   bar.style.width=(i+1)/N*100+'%';st.textContent=`Кадр ${i+1} из ${N}`}
  st.textContent='Упаковываю архив…';await save(base+'.zip',zip(files))}catch(e){st.textContent='Ошибка экспорта: '+e.message}busy(false)};
 
-$('bPng').onclick=async()=>{busy(true);try{await fontsReady();const {c,ctx,XL,W,H}=exportCtx();render(ctx,XL,T0,o.dur);
+$('bPng').onclick=async()=>{busy(true);try{await fontsReady();const {c,ctx,XL,W,H}=exportCtx();render(ctx,XL,T0-off(),o.dur,mediaBg());
  await save(`${slug()}_${o.tpl}_${T0.toFixed(2)}s.png`,new Blob([await png(c)],{type:'image/png'}))}catch(e){st.textContent='Ошибка: '+e.message}busy(false)};
 
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('не загрузилась библиотека MP4'));document.head.appendChild(s)});
+async function exportOver(){
+ if(!window.Mediabunny){st.textContent='Загружаю видеодвижок…';try{window.Mediabunny=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.7/dist/bundles/mediabunny.min.mjs')}catch(e){throw new Error('не загрузился видеодвижок, проверь интернет')}}
+ const B=window.Mediabunny;await fontsReady();
+ const {c,ctx,XL,W,H}=exportCtx(),m=M,seg=$('mCut').value==='title',a=seg?m.start:0,b=seg?Math.min(m.el.duration,m.start+o.dur):0;
+ const input=new B.Input({source:new B.BlobSource(m.file),formats:B.ALL_FORMATS}),target=new B.BufferTarget();
+ const output=new B.Output({format:new B.Mp4OutputFormat({fastStart:'in-memory'}),target});
+ const conv=await B.Conversion.init({input,output,tracks:'primary',showWarnings:false,...(seg?{trim:{start:a,end:b}}:{trim:{start:0}}),
+  video:{codec:'avc',bitrate:16e6,keyFrameInterval:1,forceTranscode:true,allowTransformationMetadata:false,processedWidth:W,processedHeight:H,
+   process:s=>{render(ctx,XL,s.timestamp+a-m.start,o.dur,under(s.displayWidth,s.displayHeight,(x,X,Y,w,h)=>s.draw(x,X,Y,w,h)));return c}}});
+ if(!conv.isValid||!conv.utilizedTracks.some(t=>t.type==='video'))throw new Error('браузер не может перекодировать этот ролик. Сохрани его в MP4 (H.264) и загрузи снова');
+ const mute=conv.discardedTracks.some(d=>d.track.type==='audio');
+ conv.onProgress=p=>{bar.style.width=p*100+'%';st.textContent=`Собираю ролик: ${Math.round(p*100)}%`};
+ $('bStop').hidden=false;$('bStop').onclick=()=>conv.cancel();
+ try{await conv.execute()}catch(e){if(conv.state==='canceled'){st.textContent='Экспорт остановлен.';bar.style.width=0;return}throw e}finally{$('bStop').hidden=true}
+ await save(`${slug()}_${o.tpl}_${W}x${H}_готово.mp4`,new Blob([target.buffer],{type:'video/mp4'}));
+ if(mute)st.textContent+=' Звук исходника браузер не смог перенести, ролик без звука.';
+}
 $('bMp4').onclick=async()=>{busy(true);try{
  if(!('VideoEncoder' in window))throw new Error('браузер не умеет кодировать видео — обнови его или открой сайт в Chrome, Edge или Safari');
+ if(vid()){await exportOver();busy(false);return}
  if(!window.Mp4Muxer){st.textContent='Загружаю кодировщик…';await loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js')}
  await fontsReady();
  const {c,ctx,XL,W,H}=exportCtx(),fps=+o.fps,N=Math.round(o.dur*fps);
@@ -781,7 +862,7 @@ $('bMp4').onclick=async()=>{busy(true);try{
  if(!cfg)throw new Error('H.264 недоступен в этом браузере');
  const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory'});
  let err=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>err=e});enc.configure(cfg);
- for(let i=0;i<N;i++){if(err)throw err;render(ctx,XL,i/fps,o.dur,o.mbg);
+ for(let i=0;i<N;i++){if(err)throw err;render(ctx,XL,i/fps,o.dur,mediaBg()||o.mbg);
   const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%fps===0});vf.close();
   while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,5));
   bar.style.width=(i+1)/N*100+'%';st.textContent=`Кадр ${i+1} из ${N}`}
