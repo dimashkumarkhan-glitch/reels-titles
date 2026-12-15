@@ -7,8 +7,12 @@
 <meta name="claude:search" content="Библиотека трендовых анимаций текста для заголовков в вертикальных роликах Reels, Shorts и TikTok. Выбираешь шаблон, вписываешь свой текст, настраиваешь шрифт, цвета и тайминг и экспортируешь PNG-секвенцию с прозрачностью или MP4 для монтажа. Тёмный интерфейс в духе монтажной программы с большим превью 9:16 и сеткой живых карточек-шаблонов. Похоже на пресеты кинетической типографики и Motion Graphics Templates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Playfair: казахские буквы есть в файле, но не входят в обычные подмножества Google Fonts, поэтому берём их отдельно -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,800&text=%D3%98%D3%99%D2%92%D2%93%D2%9A%D2%9B%D2%A2%D2%A3%D3%A8%D3%A9%D2%B0%D2%B1%D2%AE%D2%AF%D2%BA%D2%BB&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Montserrat:ital,wght@0,800;0,900;1,900&family=Inter:wght@400;600;800;900&family=Oswald:wght@700&family=Rubik:wght@800&family=Manrope:wght@800&family=Russo+One&family=Playfair+Display:ital,wght@1,800&family=Caveat:wght@700&family=Marck+Script&family=Golos+Text:wght@900&family=Onest:wght@900&family=Geologica:wght@900&family=Tektur:wght@800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Barlow+Condensed:wght@800&family=Poppins:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@900&family=TikTok+Sans:wght@500;900&family=Roboto:wght@300;900&family=Commissioner:wght@200;500;900&family=Fira+Sans:wght@900&family=Raleway:wght@200;500;900&family=Mulish:wght@900&family=Rubik:wght@300;500;900&family=Exo+2:wght@200;500;900&family=Science+Gothic:wght@900&family=Nunito:wght@300;600;900&family=M+PLUS+Rounded+1c:wght@900&family=Comfortaa:wght@300;700&family=Fira+Sans+Extra+Condensed:wght@300;500;800&family=Roboto+Condensed:wght@300;500;800&family=Advent+Pro:wght@200;800&family=Climate+Crisis&family=Montserrat:wght@200;300;500&family=Inter:wght@300;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;500&family=Golos+Text:wght@500&family=Geologica:wght@200;500&family=Google+Sans:wght@500&family=IBM+Plex+Sans:wght@300;500&family=Tektur:wght@500&family=Ysabeau:wght@300&family=Playfair+Display:ital,wght@1,500&family=Cormorant:ital,wght@0,600;1,500&family=Lora:ital,wght@1,500&family=Noto+Serif+Display:wght@300;800&family=Prata&family=Yeseva+One&family=Forum&family=Alice&family=Bad+Script&family=Shantell+Sans:wght@600&family=Playpen+Sans:wght@500&family=Pacifico&family=Lobster&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#111113;--pan:#1a1a1e;--pan2:#222228;--line:#2e2e36;--ink:#f3f2ee;--mute:#9b9aa3;--acc:#ff4d2e}
 *{box-sizing:border-box;min-width:0}
@@ -144,6 +148,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
       <label class="wide">Заголовок (новая строка — Enter, акцент — *слово*)<textarea id="text"></textarea></label>
       <label>Шрифт заголовка<select id="font"></select></label>
       <label>Свой шрифт (.ttf .otf .woff2)<input id="ufont" type="file" accept=".ttf,.otf,.woff,.woff2" multiple style="font-size:14px;min-height:44px"></label>
+      <small class="wide" id="kzn" style="color:#ffb35c;font-size:14px" hidden></small>
       <small class="h wide" id="fnote"></small>
       <label>Размер <span id="sizeV"></span><input id="size" type="range" min="50" max="260" step="1"></label>
       <label>Трекинг <span id="trackV"></span><input id="track" type="range" min="-8" max="30" step="1"></label>
@@ -203,30 +208,96 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
 <script>
 {
 const F=(id,n,w,l,g,x={})=>({id,n,w,s:'normal',l,g,...x});
+/* kz:0 — в файле шрифта нет казахских букв, они берутся из fb */
 const FONTS=[
  F('mont9','Montserrat',900,'Montserrat Black','cyr'),
  F('mont8','Montserrat',800,'Montserrat ExtraBold','cyr'),
  F('mont9i','Montserrat',900,'Montserrat Black Italic','cyr',{s:'italic'}),
- F('unb9','Unbounded',900,'Unbounded Black','cyr'),
- F('unb8','Unbounded',800,'Unbounded ExtraBold','cyr'),
+ F('unb9','Unbounded',900,'Unbounded Black','cyr',{kz:0,fb:'"Montserrat"'}),
+ F('unb8','Unbounded',800,'Unbounded ExtraBold','cyr',{kz:0,fb:'"Montserrat"'}),
  F('golos','Golos Text',900,'Golos Text Black','cyr'),
  F('inter9','Inter',900,'Inter Black','cyr'),
  F('inter8','Inter',800,'Inter ExtraBold','cyr'),
- F('manrope','Manrope',800,'Manrope ExtraBold','cyr'),
+ F('manrope','Manrope',800,'Manrope ExtraBold','cyr',{kz:0,fb:'"Onest"'}),
  F('onest','Onest',900,'Onest Black','cyr'),
  F('geo','Geologica',900,'Geologica Black','cyr'),
  F('tektur','Tektur',800,'Tektur ExtraBold','cyr'),
- F('russo','Russo One',400,'Russo One','cyr'),
+ F('russo','Russo One',400,'Russo One','cyr',{kz:0,fb:'"Inter Tight"'}),
  F('oswald','Oswald',700,'Oswald Bold','cyr'),
  F('rubik','Rubik',800,'Rubik ExtraBold','cyr'),
- F('playfair','Playfair Display',800,'Playfair Italic (антиква)','cyr',{s:'italic'}),
- F('caveat','Caveat',700,'Caveat (рукописный)','cyr'),
- F('marck','Marck Script',400,'Marck Script (рукописный)','cyr'),
- F('anton','Anton',400,'Anton','lat',{fb:'"Oswald"'}),
- F('bebas','Bebas Neue',400,'Bebas Neue','lat',{fb:'"Oswald"'}),
- F('archivo','Archivo Black',400,'Archivo Black','lat',{fb:'"Montserrat"'}),
- F('barlow','Barlow Condensed',800,'Barlow Condensed ExtraBold','lat',{fb:'"Oswald"'}),
- F('poppins','Poppins',600,'Poppins SemiBold','lat',{fb:'"Manrope"'})
+ F('playfair','Playfair Display',800,'Playfair ExtraBold Italic','ser',{s:'italic'}),
+ F('caveat','Caveat',700,'Caveat Bold','hand'),
+ F('marck','Marck Script',400,'Marck Script','hand',{kz:0,fb:'"Bad Script"'}),
+ F('int9','Inter Tight',900,'Inter Tight Black','cyr'),
+ F('tik9','TikTok Sans',900,'TikTok Sans Black','cyr'),
+ F('rob9','Roboto',900,'Roboto Black','cyr'),
+ F('com9','Commissioner',900,'Commissioner Black','cyr'),
+ F('fira9','Fira Sans',900,'Fira Sans Black','cyr'),
+ F('ral9','Raleway',900,'Raleway Black','cyr'),
+ F('mul9','Mulish',900,'Mulish Black','cyr'),
+ F('rub9','Rubik',900,'Rubik Black','cyr'),
+ F('exo9','Exo 2',900,'Exo 2 Black','cyr'),
+ F('sci9','Science Gothic',900,'Science Gothic Black','cyr'),
+ F('nun9','Nunito',900,'Nunito Black (мягкий)','cyr'),
+ F('mpl9','M PLUS Rounded 1c',900,'M PLUS Rounded Black (округлый)','cyr'),
+ F('comf7','Comfortaa',700,'Comfortaa Bold (округлый)','cyr'),
+ F('fxc8','Fira Sans Extra Condensed',800,'Fira Extra Condensed (узкий)','cyr'),
+ F('rbc8','Roboto Condensed',800,'Roboto Condensed ExtraBold (узкий)','cyr'),
+ F('adv8','Advent Pro',800,'Advent Pro ExtraBold (узкий)','cyr'),
+ F('clim','Climate Crisis',400,'Climate Crisis (плакатный)','cyr'),
+ F('mont5','Montserrat',500,'Montserrat Medium','med'),
+ F('inter5','Inter',500,'Inter Medium','med'),
+ F('onest5','Onest',500,'Onest Medium','med'),
+ F('golos5','Golos Text',500,'Golos Text Medium','med'),
+ F('geo5','Geologica',500,'Geologica Medium','med'),
+ F('rub5','Rubik',500,'Rubik Medium','med'),
+ F('tik5','TikTok Sans',500,'TikTok Sans Medium','med'),
+ F('goo5','Google Sans',500,'Google Sans Medium','med'),
+ F('com5','Commissioner',500,'Commissioner Medium','med'),
+ F('ral5','Raleway',500,'Raleway Medium','med'),
+ F('nun6','Nunito',600,'Nunito SemiBold','med'),
+ F('exo5','Exo 2',500,'Exo 2 Medium','med'),
+ F('plex5','IBM Plex Sans',500,'IBM Plex Sans Medium','med'),
+ F('tek5','Tektur',500,'Tektur Medium','med'),
+ F('rbc5','Roboto Condensed',500,'Roboto Condensed Medium (узкий)','med'),
+ F('fxc5','Fira Sans Extra Condensed',500,'Fira Extra Condensed Medium (узкий)','med'),
+ F('mont3','Montserrat',300,'Montserrat Light','thin'),
+ F('mont2','Montserrat',200,'Montserrat ExtraLight','thin'),
+ F('inter3','Inter',300,'Inter Light','thin'),
+ F('onest3','Onest',300,'Onest Light','thin'),
+ F('geo2','Geologica',200,'Geologica ExtraLight','thin'),
+ F('rub3','Rubik',300,'Rubik Light','thin'),
+ F('rob3','Roboto',300,'Roboto Light','thin'),
+ F('com2','Commissioner',200,'Commissioner ExtraLight','thin'),
+ F('ral2','Raleway',200,'Raleway ExtraLight','thin'),
+ F('nun3','Nunito',300,'Nunito Light','thin'),
+ F('exo2','Exo 2',200,'Exo 2 ExtraLight','thin'),
+ F('plex3','IBM Plex Sans',300,'IBM Plex Sans Light','thin'),
+ F('ysa3','Ysabeau',300,'Ysabeau Light','thin'),
+ F('comf3','Comfortaa',300,'Comfortaa Light (округлый)','thin'),
+ F('adv2','Advent Pro',200,'Advent Pro ExtraLight (узкий)','thin'),
+ F('rbc3','Roboto Condensed',300,'Roboto Condensed Light (узкий)','thin'),
+ F('fxc3','Fira Sans Extra Condensed',300,'Fira Extra Condensed Light (узкий)','thin'),
+ F('pla5i','Playfair Display',500,'Playfair Medium Italic','ser',{s:'italic'}),
+ F('cor5i','Cormorant',500,'Cormorant Medium Italic','ser',{s:'italic'}),
+ F('cor6','Cormorant',600,'Cormorant SemiBold','ser'),
+ F('lora5i','Lora',500,'Lora Medium Italic','ser',{s:'italic'}),
+ F('nsd3','Noto Serif Display',300,'Noto Serif Display Light','ser'),
+ F('nsd8','Noto Serif Display',800,'Noto Serif Display ExtraBold','ser'),
+ F('prata','Prata',400,'Prata','ser'),
+ F('yes','Yeseva One',400,'Yeseva One','ser'),
+ F('forum','Forum',400,'Forum','ser'),
+ F('alice','Alice',400,'Alice','ser'),
+ F('bad','Bad Script',400,'Bad Script','hand'),
+ F('shan6','Shantell Sans',600,'Shantell Sans SemiBold','hand'),
+ F('playp5','Playpen Sans',500,'Playpen Sans Medium','hand'),
+ F('pac','Pacifico',400,'Pacifico','hand'),
+ F('lob','Lobster',400,'Lobster','hand'),
+ F('anton','Anton',400,'Anton','lat',{kz:0,fb:'"Oswald"'}),
+ F('bebas','Bebas Neue',400,'Bebas Neue','lat',{kz:0,fb:'"Oswald"'}),
+ F('archivo','Archivo Black',400,'Archivo Black','lat',{kz:0,fb:'"Inter Tight"'}),
+ F('barlow','Barlow Condensed',800,'Barlow Condensed ExtraBold','lat',{kz:0,fb:'"Oswald"'}),
+ F('poppins','Poppins',600,'Poppins SemiBold','lat',{kz:0,fb:'"Manrope"'})
 ];
 /* платные: подключаются, если установлены в системе */
 const LOCAL=[
@@ -243,20 +314,23 @@ const LOCAL=[
  ['Bahnschrift (DIN, встроен в Windows)',['Bahnschrift']]
 ];
 const MISSING=[];
+const KZ=/[әғқңөұүһ]/i;
+const kzIn=n=>{const m=document.createElement('canvas').getContext('2d');return[...'ӘҒҚҢӨҰҮҺ'].every(c=>{const[a,b,d]=['monospace','serif','cursive'].map(f=>{m.font=`80px "${n}", ${f}`;return m.measureText(c).width});return a===b&&b===d})?1:0};
 {const probe='АБВЖЩЯ abgwmQ 0123',base=['monospace','serif'];
  const m=document.createElement('canvas').getContext('2d');
  const w=f=>{m.font=`800 60px ${f}`;return m.measureText(probe).width};
  const bw=base.map(w);
  LOCAL.forEach(([label,cands])=>{const hit=cands.find(c=>base.every((b,i)=>Math.abs(w(`"${c}", ${b}`)-bw[i])>0.5));
-  if(hit)FONTS.push(F('loc:'+label,hit,800,label,'loc'));else MISSING.push(label)})}
+  if(hit)FONTS.push(F('loc:'+label,hit,800,label,'loc',{fb:'"Montserrat"',kz:kzIn(hit)}));else MISSING.push(label)})}
 const ASP={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080],'16:9':[1920,1080]};
 const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',grad:'#ff5a1f',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,xy:null,
- l2:{on:true,text:'пошаговый разбор монтажа',font:'onest',size:50,track:1,upper:false,color:'#ffffff',tpl:'rise',delay:0.5},
+ l2:{on:true,text:'пошаговый разбор монтажа',font:'onest5',size:50,track:1,upper:false,color:'#ffffff',tpl:'rise',delay:0.5},
  l3:{on:false,text:'Часть 1',font:'tektur',size:40,track:14,upper:true,color:'#ffd400',tpl:'type',delay:0}};
 let o={...DEF};
 try{const sv=JSON.parse(localStorage.getItem('reelsTitles.v1')||'{}');Object.assign(o,sv);o.l2={...DEF.l2,...(sv.l2||{})};o.l3={...DEF.l3,...(sv.l3||{})}}catch(e){}
 if(typeof o.font==='number')o.font=['mont9','mont9i','unb8','inter8','oswald','rubik','manrope','russo','playfair','caveat'][o.font]||'mont9';
 if(o.bg==='media')o.bg='frame';
+const scr=t=>KZ.test(t)?'bad':'marck';
 const getFont=id=>FONTS.find(f=>f.id===id)||FONTS[0];
 const curFont=()=>getFont(o.font);
 /* готовые пары: [заголовок, подзаголовок, надзаголовок] */
@@ -269,6 +343,25 @@ const PAIRS=[
  ['Техно: Tektur + Geologica',['tektur',true,2],['geo',false,0],['russo',true,16]],
  ['Живой: Montserrat Black + Caveat',['mont9',true,0],['caveat',false,0],['manrope',true,16]],
  ['DIN: Bahnschrift + Inter',['loc:Bahnschrift (DIN, встроен в Windows)',true,2],['inter8',false,0],['inter8',true,20]]
+];
+/* жирный заголовок + тонкий или средний подзаголовок, во всех есть казахские буквы */
+const PAIRS2=[
+ ['Montserrat Black + Light',['mont9',true,0],['mont3',false,0],['mont5',true,20]],
+ ['Inter Tight Black + Inter Light',['int9',true,0],['inter3',false,0],['inter5',true,18]],
+ ['Geologica Black + ExtraLight',['geo',true,0],['geo2',false,1],['geo5',true,18]],
+ ['Raleway Black + ExtraLight',['ral9',true,0],['ral2',false,2],['ral5',true,22]],
+ ['Commissioner Black + ExtraLight капсом',['com9',true,0],['com2',true,14],['com5',true,20]],
+ ['Rubik Black + Medium',['rub9',true,0],['rub5',false,0],['rub3',true,18]],
+ ['TikTok Sans Black + Medium',['tik9',true,0],['tik5',false,0],['tik5',true,16]],
+ ['Узкий: Fira Extra Condensed + Roboto Condensed Light',['fxc8',true,0],['rbc3',false,1],['rbc5',true,18]],
+ ['Узкий: Oswald + Montserrat Light',['oswald',true,0],['mont3',false,0],['mont5',true,20]],
+ ['Техно: Exo 2 Black + ExtraLight',['exo9',true,0],['exo2',false,2],['tek5',true,18]],
+ ['Мягкий: Nunito Black + Light',['nun9',false,0],['nun3',false,0],['nun6',true,14]],
+ ['Контраст: Golos Black + Cormorant Italic',['golos',true,0],['cor5i',false,0],['golos5',true,18]],
+ ['Контраст: Onest Black + Playfair Italic',['onest',true,0],['pla5i',false,0],['onest5',true,18]],
+ ['Журнал: Yeseva One + Montserrat Light',['yes',false,0],['mont3',false,2],['mont5',true,24]],
+ ['Журнал: Noto Serif Display + Inter Light',['nsd8',false,0],['inter3',false,1],['inter5',true,22]],
+ ['Живой: Fira Sans Black + Bad Script',['fira9',true,0],['bad',false,0],['fira9',true,16]]
 ];
 
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
@@ -370,7 +463,7 @@ function layout(W,H,scale,b,sy=1){
 /* Компоновка «замок»: акцентные слова во всю ширину, остальные мелко и внахлёст.
    lock — крупные *акценты*; slot — крупные числа; script — *акценты* рукописные, крупный хвост фразы */
 function layoutLock(W,H,scale,b,mode){
- const f=getFont(b.font),fs=getFont('marck'),toks=[];let acc=false;
+ const f=getFont(b.font),fs=getFont(scr(b.text)),toks=[];let acc=false;
  String(b.text).split('\n').forEach((para,pi)=>para.split(/\s+/).filter(Boolean).forEach(tk=>{
   let a=acc;if(tk.startsWith('*')){a=acc=true;tk=tk.slice(1)}
   if(tk.endsWith('*')){tk=tk.slice(0,-1);acc=false}
@@ -450,7 +543,9 @@ function gl(ctx,L,u,p={}){
  const s=p.s??1;ctx.scale(s*(p.sx??1),s*(p.sy??1)*(L.sy||1));
  if(p.blur>0.3)ctx.filter=`blur(${p.blur.toFixed(1)}px)`;
  const cl=p.col||(u.acc?o.accent:L.color),col=x=>typeof cl==='function'?cl(x,u.y,ctx):cl;
- if(u.chars&&L.ls&&p.c==null){const cx=u.x+u.w/2;u.chars.forEach(ch=>{ctx.save();ctx.translate(ch.x+ch.w/2-cx,0);paint(ctx,L,ch.c,col(ch.x+ch.w/2),p.mode,p.plain);ctx.restore()})}
+ if(u.chars&&L.ls&&p.c==null){const cx=u.x+u.w/2;const each=pl=>u.chars.forEach(ch=>{ctx.save();ctx.translate(ch.x+ch.w/2-cx,0);paint(ctx,L,ch.c,col(ch.x+ch.w/2),p.mode,pl);ctx.restore()});each(p.plain);
+  /* второй проход без тени: иначе тень буквы ложится на соседнюю */
+  if(o.shadow&&!p.plain&&!p.mode&&!o.stroke&&a>.99)each(true)}
  else paint(ctx,L,p.c??u.c,col(u.x+u.w/2),p.mode,p.plain);
  ctx.restore();
 }
@@ -627,7 +722,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
 const fsel=$('font');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const GR=[['cyr','С кириллицей'],['lat','Только латиница — кириллица подставится'],['loc','Установлены в системе'],['usr','Загруженные']];
+const GR=[['cyr','Жирные — для заголовка'],['med','Средние — для подзаголовка'],['thin','Тонкие — для подзаголовка'],['ser','Антиква'],['hand','Рукописные'],['lat','Только латиница — кириллица подставится'],['loc','Установлены в системе'],['usr','Загруженные']];
 const LAY=[['l2','Подзаголовок','под заголовком'],['l3','Надзаголовок','над заголовком: рубрика, номер части, тег']];
 $('layers').innerHTML=LAY.map(([k,n,d])=>`<fieldset class="ly"><legend><label class="ck"><input type="checkbox" id="${k}on"> ${n} <small class="h">— ${d}</small></label></legend>
  <label class="wide">Текст<textarea id="${k}text" style="min-height:56px"></textarea></label>
@@ -638,21 +733,23 @@ $('layers').innerHTML=LAY.map(([k,n,d])=>`<fieldset class="ly"><legend><label cl
  <label>Анимация<select id="${k}tpl"><option value="same">Как у заголовка</option>${T.map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select></label>
  <label>Задержка старта <span id="${k}delayV"></span><input id="${k}delay" type="range" min="0" max="2.5" step="0.05"></label>
  <label class="ck"><input id="${k}upper" type="checkbox"> Все прописные</label></fieldset>`).join('');
-$('pair').innerHTML='<option value="">Выбрать пару…</option>'+PAIRS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');
-$('pair').onchange=e=>{const p=PAIRS[e.target.value];e.target.value='';if(!p)return;
+const ALLP=[...PAIRS2,...PAIRS],pOpt=(a,d)=>a.map((p,i)=>`<option value="${i+d}">${esc(p[0])}</option>`).join('');
+$('pair').innerHTML=`<option value="">Выбрать пару…</option><optgroup label="Жирный + тонкий или средний, есть казахские буквы">${pOpt(PAIRS2,0)}</optgroup><optgroup label="Жирный + жирный">${pOpt(PAIRS,PAIRS2.length)}</optgroup>`;
+$('pair').onchange=e=>{const p=ALLP[e.target.value];e.target.value='';if(!p)return;
  const has=id=>FONTS.some(f=>f.id===id),fb=id=>has(id)?id:'inter8';
  [o.font,o.upper,o.track]=[fb(p[1][0]),p[1][1],p[1][2]];
  [o.l2.font,o.l2.upper,o.l2.track]=[fb(p[2][0]),p[2][1],p[2][2]];
  [o.l3.font,o.l3.upper,o.l3.track]=[fb(p[3][0]),p[3][1],p[3][2]];
  bindAll();fontsReady().then(sync);sync()};
-function fontSelect(){const html=GR.map(([g,t])=>{const fs=FONTS.filter(f=>f.g===g);return fs.length?`<optgroup label="${t}">${fs.map(f=>`<option value="${esc(f.id)}">${esc(f.l)}</option>`).join('')}</optgroup>`:''}).join('');
- fsel.innerHTML=html;fsel.value=curFont().id;
- LAY.forEach(([k])=>{const s=$(k+'font');s.innerHTML=html;s.value=getFont(o[k].font).id});
+function fontSelect(){const mk=ord=>ord.map(g=>{const t=GR.find(x=>x[0]===g)[1],fs=FONTS.filter(f=>f.g===g);return fs.length?`<optgroup label="${t}">${fs.map(f=>`<option value="${esc(f.id)}">${esc(f.l)}${f.kz===0&&g!=='lat'?' — без казахских букв':''}</option>`).join('')}</optgroup>`:''}).join('');
+ const ids=GR.map(x=>x[0]),sub=mk(['med','thin',...ids.filter(g=>g!=='med'&&g!=='thin')]);
+ fsel.innerHTML=mk(ids);fsel.value=curFont().id;
+ LAY.forEach(([k])=>{const s=$(k+'font');s.innerHTML=sub;s.value=getFont(o[k].font).id});
  $('fnote').textContent=MISSING.length?`Платные шрифты появятся в списке сами, если установлены на этом компьютере. Не найдены: ${MISSING.join(', ')}. Их можно загрузить файлом.`:''}
 fontSelect();
 const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('reelsTitles',1);r.onupgradeneeded=()=>r.result.createObjectStore('fonts',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function addUserFont(rec){const ff=new FontFace(rec.id,rec.buf);await ff.load();document.fonts.add(ff);
- if(!FONTS.some(f=>f.id===rec.id))FONTS.push(F(rec.id,rec.id,400,rec.label,'usr',{fb:'"Montserrat"'}))}
+ if(!FONTS.some(f=>f.id===rec.id))FONTS.push(F(rec.id,rec.id,400,rec.label,'usr',{fb:'"Inter Tight"',kz:kzIn(rec.id)}))}
 (async()=>{try{const db=await IDB();const all=await new Promise((res,rej)=>{const q=db.transaction('fonts').objectStore('fonts').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
  for(const r of all){try{await addUserFont(r)}catch(e){}}if(all.length){fontSelect();sync()}}catch(e){}})();
 $('ufont').onchange=async e=>{for(const file of e.target.files){
@@ -784,6 +881,8 @@ function sync(){
  LAY.forEach(([k])=>$(k+'on').closest('fieldset').classList.toggle('off',!o[k].on));
  const il=seqLen(L);
  $('hint').textContent=`Анимация всех блоков длится ${il.toFixed(2)} с при этом тексте.`+(il>o.dur-.3?' Это почти вся длительность — увеличь её, иначе текст не успеет постоять.':'');
+ const nk=[...new Set(blocks().filter(b=>KZ.test(b.text)&&getFont(b.font).kz===0).map(b=>getFont(b.font).l))];
+ $('kzn').hidden=!nk.length;$('kzn').textContent=nk.length?`В тексте есть казахские буквы, а в шрифте ${nk.join(', ')} их нет: они взяты из другого шрифта и будут отличаться. Выбери шрифт без такой пометки.`:'';
  try{localStorage.setItem('reelsTitles.v1',JSON.stringify(o))}catch(e){}
 }
 let ro=new ResizeObserver(()=>relayout());ro.observe(stage);
@@ -887,7 +986,7 @@ async function png(c){
  chunk('IHDR',ih);chunk('IDAT',z);chunk('IEND',new Uint8Array(0));
  const n=out.reduce((s,b)=>s+b.length,0),r=new Uint8Array(n);let p=0;out.forEach(b=>{r.set(b,p);p+=b.length});return r;
 }
-async function fontsReady(){try{await document.fonts.load(fontStr(getFont('marck'),100),o.text.toLowerCase());await Promise.all(blocks().map(b=>document.fonts.load(fontStr(getFont(b.font),100),b.text+b.text.toUpperCase()+SET)))}catch(e){}}
+async function fontsReady(){try{await Promise.all(blocks().map(b=>document.fonts.load(fontStr(getFont(scr(b.text)),100),b.text.toLowerCase())));await Promise.all(blocks().map(b=>document.fonts.load(fontStr(getFont(b.font),100),b.text+b.text.toUpperCase()+SET)))}catch(e){}}
 function exportCtx(){const [W,H]=ASP[o.aspect];const c=document.createElement('canvas');c.width=W;c.height=H;const XL=setK(compose(W,H,1,TM[o.tpl],true),1);return{c,ctx:c.getContext('2d',{willReadFrequently:true}),XL,W,H}}
 const slug=()=>(o.text.replace(/\*/g,'').trim().split(/\s+/).slice(0,3).join('-').replace(/[^\p{L}\p{N}-]/gu,'')||'title').toLowerCase();
 const btns=['bZip','bMp4','bPng'].map($);
@@ -939,7 +1038,7 @@ $('bMp4').onclick=async()=>{busy(true);try{
  await save(`${slug()}_${o.tpl}_${W}x${H}_${fps}fps.mp4`,new Blob([mux.target.buffer],{type:'video/mp4'}))}catch(e){st.textContent='Ошибка MP4: '+e.message}busy(false)};
 
 sync();
-document.fonts.ready.then(()=>{FONTS.forEach(f=>document.fonts.load(fontStr(f,100),'АБВabc'));return fontsReady()}).then(sync);
+document.fonts.ready.then(fontsReady).then(sync);
 document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>relayout());
 requestAnimationFrame(frame);
 }
