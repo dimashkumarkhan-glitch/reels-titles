@@ -40,6 +40,17 @@ main{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;pa
 #safe{position:absolute;inset:0;pointer-events:none;display:none}
 #safe.on{display:block}
 #safe i{position:absolute;background:rgba(255,77,46,.16);border:1px dashed rgba(255,77,46,.7)}
+#mv{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hd{position:absolute;min-height:0;padding:0;border:0;border-radius:6px;background:none;pointer-events:auto;cursor:grab;outline:1.5px dashed transparent;outline-offset:5px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.hd::after{content:"";position:absolute;inset:-12px}
+.hd:hover,#stage:hover .hd{outline-color:rgba(255,255,255,.4)}
+.hd:hover{outline-color:#fff}
+.hd.on,.hd:focus-visible{outline:2px solid var(--acc);outline-offset:5px;touch-action:none}
+.hd.drag{cursor:grabbing}
+#mv i{position:absolute;background:var(--acc);display:none}
+#gx{top:0;bottom:0;width:1px}#gy{left:0;right:0;height:1px}
+#mvH{width:100%;max-width:520px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#mvH small{flex:1 1 220px}
 #tr{display:flex;gap:10px;align-items:center;width:100%;max-width:520px}
 #tr input{flex:1}
 #tl{font:600 14px Inter;color:var(--mute);width:84px;text-align:right;font-variant-numeric:tabular-nums}
@@ -82,6 +93,7 @@ small.h{color:var(--mute);font-size:13px}
 .ly{border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px;background:var(--pan2)}
 .ly legend{padding:0 6px}.ly .wide{grid-column:1/-1}
 .ly.off>label{display:none}
+#xyF{display:grid;gap:12px}.xy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px;margin:auto}
 #how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 #how div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -101,7 +113,8 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
 </div>
 <main>
   <section id="left">
-    <div id="stage" class="view frame"><canvas id="cv"></canvas><div id="safe"><i style="left:0;right:0;top:0;height:14%"></i><i style="left:0;right:0;bottom:0;height:22%"></i><i style="right:0;top:14%;bottom:22%;width:13%"></i></div></div>
+    <div id="stage" class="view frame"><canvas id="cv"></canvas><div id="safe"><i style="left:0;right:0;top:0;height:14%"></i><i style="left:0;right:0;bottom:0;height:22%"></i><i style="right:0;top:14%;bottom:22%;width:13%"></i></div><div id="mv"><i id="gx"></i><i id="gy"></i></div></div>
+    <div id="mvH"><small class="h" id="mvT"></small><button class="mvR" type="button" hidden>Вернуть на место</button></div>
     <div id="tr"><button id="play" aria-label="Пауза">❚❚</button><input id="time" type="range" min="0" max="3" step="0.001" value="0" aria-label="Время"><span id="tl">0.00 с</span></div>
     <div id="exp">
       <div class="row">
@@ -135,8 +148,13 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
       <label>Размер <span id="sizeV"></span><input id="size" type="range" min="50" max="260" step="1"></label>
       <label>Трекинг <span id="trackV"></span><input id="track" type="range" min="-8" max="30" step="1"></label>
       <label>Межстрочный <span id="lhV"></span><input id="lh" type="range" min="0.8" max="1.6" step="0.01"></label>
-      <label>Позиция по вертикали <span id="posV"></span><input id="pos" type="range" min="0.15" max="0.85" step="0.01"></label>
-      <label>Отступ между блоками <span id="gapV"></span><input id="gap" type="range" min="0" max="160" step="1"></label>
+      <fieldset class="ly wide"><legend style="font-size:15px">Положение текста</legend>
+        <small class="h wide">Блоки можно перетаскивать прямо на превью, каждый отдельно. Ползунки — для точной подгонки.</small>
+        <label>Весь текст по вертикали <span id="posV"></span><input id="pos" type="range" min="0.15" max="0.85" step="0.01"></label>
+        <label id="gapL">Отступ между блоками <span id="gapV"></span><input id="gap" type="range" min="0" max="160" step="1"></label>
+        <div id="xyF" class="wide"></div>
+        <button class="mvR wide" type="button" hidden>Вернуть на место</button>
+      </fieldset>
       <div class="wide" id="layers"></div>
       <div class="cols wide" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
         <label>Текст<input id="color" type="color"></label>
@@ -232,7 +250,7 @@ const MISSING=[];
  LOCAL.forEach(([label,cands])=>{const hit=cands.find(c=>base.every((b,i)=>Math.abs(w(`"${c}", ${b}`)-bw[i])>0.5));
   if(hit)FONTS.push(F('loc:'+label,hit,800,label,'loc'));else MISSING.push(label)})}
 const ASP={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080],'16:9':[1920,1080]};
-const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',grad:'#ff5a1f',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,
+const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',grad:'#ff5a1f',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,xy:null,
  l2:{on:true,text:'пошаговый разбор монтажа',font:'onest',size:50,track:1,upper:false,color:'#ffffff',tpl:'rise',delay:0.5},
  l3:{on:false,text:'Часть 1',font:'tektur',size:40,track:14,upper:true,color:'#ffd400',tpl:'type',delay:0}};
 let o={...DEF};
@@ -272,14 +290,26 @@ function blocks(){
  return [{key:'l3',...o.l3,lh:1.2},{key:'l1',on:true,text:o.text,font:o.font,size:o.size,track:o.track,upper:o.upper,color:o.color,tpl:'same',delay:0,lh:o.lh},{key:'l2',...o.l2,lh:1.2}]
   .filter(b=>b.on&&String(b.text).trim());
 }
-function compose(W,H,scale,mainTp){
+function compose(W,H,scale,mainTp,free){
  const Ls=blocks().map(b=>{const tp=b.tpl==='same'?mainTp:(TM[b.tpl]||mainTp),lay=b.key==='l1'||b.tpl!=='same'?tp.lay:'';
   const L=lay&&lay!=='tall'?layoutLock(W,H,scale,b,lay):layout(W,H,scale,b,lay==='tall'?1.75:1);L.key=b.key;L.color=b.color;L.upper=b.upper;L.delay=+b.delay||0;L.tp=tp;return L});
  const gap=o.gap*scale,hs=Ls.map(L=>L.by1-L.by0),total=hs.reduce((a,b)=>a+b,0)+gap*Math.max(0,Ls.length-1);
  let y=clamp(H*o.pos-total/2,H*.03,Math.max(H*.03,H*.97-total));
  Ls.forEach((L,i)=>{const dy=y-L.by0;L.lines.forEach(l=>l.y+=dy);L.words.forEach(w=>w.y+=dy);L.chars.forEach(c=>c.y+=dy);L.by0+=dy;L.by1+=dy;y+=hs[i]+gap});
- Ls.k=1;return Ls;
+ Ls.k=1;Ls.W=W;Ls.H=H;if(free)pin(Ls);return Ls;
 }
+/* Ручное положение: o.xy хранит центры блоков в долях кадра.
+   Как только сдвинут один блок, остальные закрепляются на своих местах */
+function pin(Ls){
+ const {W,H}=Ls;Ls.forEach(L=>{L.ox=L.oy=0});if(!o.xy)return;
+ const main=Ls.find(L=>L.key==='l1'),order=[...Ls].sort((a,b)=>(a.key==='l1'?0:1)-(b.key==='l1'?0:1));
+ order.forEach(L=>{const q=o.xy[L.key];
+  if(q){L.ox=(q[0]-.5)*W;L.oy=q[1]*H-(L.by0+L.by1)/2;return}
+  if(!main||L===main)return;
+  L.ox=main.ox;L.oy=L.key==='l2'?main.by1+main.oy+o.gap-L.by0:main.by0+main.oy-o.gap-L.by1;
+  L.oy=clamp(L.oy,-L.by0,Math.max(-L.by0,H-L.by1))});
+}
+const centre=L=>[.5+L.ox/L.W,((L.by0+L.by1)/2+L.oy)/L.H];
 const setK=(Ls,k)=>{Ls.k=k;Ls.forEach(L=>L.k=k);return Ls};
 const seqLen=Ls=>Math.max(.1,...Ls.map(L=>L.delay+L.tp.len(L)/o.speed));
 
@@ -589,7 +619,7 @@ function render(ctx,Ls,T0,dur,bg){
  const sp=o.speed,ol=dur?Math.min(.5,dur*.3,...Ls.map(L=>L.tp.len(L)/sp*.6)):0;
  Ls.forEach(L=>{const il=L.tp.len(L)/sp;let t=T0-L.delay;
   if(o.out&&dur&&T0>dur-ol)t=Math.min(t,il*(dur-T0)/ol);
-  if(t>=0){ctx.save();L.tp.draw(ctx,L,t*sp);ctx.restore()}});
+  if(t>=0){ctx.save();if(L.ox||L.oy)ctx.translate(L.ox,L.oy);L.tp.draw(ctx,L,t*sp);ctx.restore()}});
 }
 
 /* ---------- UI ---------- */
@@ -645,7 +675,7 @@ const NUM=['size','track','lh','pos','stroke','dur','speed','gap','delay'];
 const binds=[];
 const bind=(el,get,set,num)=>{binds.push(()=>{const v=get();if(el.type==='checkbox')el.checked=!!v;else el.value=v});
  el.addEventListener('input',()=>{let v=el.type==='checkbox'?el.checked:el.value;if(num)v=parseFloat(v)||0;set(v);if(el.tagName==='SELECT'&&el.id.endsWith('font'))fontsReady().then(sync);sync()})};
-fields.forEach(id=>bind($(id),()=>o[id],v=>o[id]=id==='dur'?clamp(v,.5,15):v,NUM.includes(id)));
+fields.forEach(id=>bind($(id),()=>o[id],v=>{if(id==='pos'&&o.xy)Object.values(o.xy).forEach(q=>q[1]+=v-o.pos);o[id]=id==='dur'?clamp(v,.5,15):v},NUM.includes(id)));
 LAY.forEach(([k])=>['on','text','font','size','track','color','tpl','delay','upper'].forEach(f=>bind($(k+f),()=>o[k][f],v=>o[k][f]=v,NUM.includes(f))));
 const bindAll=()=>binds.forEach(f=>f());
 bindAll();
@@ -692,10 +722,47 @@ $('mHere').onclick=()=>{if(!M)return;M.start=clamp(T0,0,+$('mSt').max);$('mSt').
 $('mFit').onchange=$('mSh').oninput=$('mCut').onchange=()=>sync();
 $('mSnd').onchange=()=>{if(M&&M.kind==='video')M.el.muted=!$('mSnd').checked};
 
+/* ---------- перетаскивание блоков ---------- */
+const BL=[['l1','Заголовок'],['l3','Надзаголовок'],['l2','Подзаголовок']],HD={};
+let drag=null,sel=null;
+const byKey=k=>L&&L.find(l=>l.key===k);
+const freeze=()=>{o.xy=o.xy||{};L.forEach(l=>{if(!o.xy[l.key])o.xy[l.key]=centre(l)})};
+const pick=k=>{sel=k;BL.forEach(([b])=>HD[b].classList.toggle('on',b===k))};
+const keep=()=>{try{localStorage.setItem('reelsTitles.v1',JSON.stringify(o))}catch(e){}};
+function moveTo(k,x,y){freeze();o.xy[k]=[clamp(x),clamp(y)];pin(L);handles()}
+function handles(){
+ BL.forEach(([k])=>{const l=byKey(k),h=HD[k];h.hidden=!l;$('xy'+k).hidden=!l;if(!l)return;
+  const pc=(v,d)=>v/d*100+'%',s=h.style;s.left=pc(l.bx0+l.ox,l.W);s.top=pc(l.by0+l.oy,l.H);s.width=pc(l.bx1-l.bx0,l.W);s.height=pc(l.by1-l.by0,l.H);
+  centre(l).forEach((v,i)=>{const id='xy'+k+i;$(id).value=v;$(id+'V').textContent=Math.round(v*100)+'%'})});
+ document.querySelectorAll('.mvR').forEach(b=>b.hidden=!o.xy);$('gapL').hidden=!!o.xy;
+}
+$('xyF').innerHTML=[BL[0],BL[2],BL[1]].map(([k,n])=>`<div class="xy" id="xy${k}">${['по горизонтали','по вертикали'].map((t,i)=>`<label>${n} ${t} <span id="xy${k}${i}V"></span><input id="xy${k}${i}" type="range" min="0" max="1" step="0.005"></label>`).join('')}</div>`).join('');
+BL.forEach(([k,n])=>{
+ [0,1].forEach(i=>$('xy'+k+i).oninput=e=>{const l=byKey(k);if(!l)return;const q=centre(l);q[i]=+e.target.value;moveTo(k,...q);keep()});
+ const h=HD[k]=document.createElement('button');h.type='button';h.className='hd';h.setAttribute('aria-label',n+': перетащи или двигай стрелками');$('mv').appendChild(h);
+ h.onpointerdown=e=>{if(e.button||drag)return;
+  /* на сенсоре первое касание только выбирает блок, чтобы страницу можно было листать */
+  if(e.pointerType==='touch'&&sel!==k)return;
+  const l=byKey(k);if(!l)return;pick(k);h.setPointerCapture(e.pointerId);drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,c:centre(l),on:false}};
+ h.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){if(Math.hypot(dx,dy)<4)return;drag.on=true;h.classList.add('drag')}
+  let x=clamp(drag.c[0]+dx/stage.clientWidth),y=clamp(drag.c[1]+dy/stage.clientHeight);
+  const oth=L.filter(l=>l.key!==k).map(l=>centre(l)[0]),sx=[.5,...oth].find(v=>Math.abs(v-x)*stage.clientWidth<6),sy=Math.abs(y-.5)*stage.clientHeight<6;
+  if(sx!=null)x=sx;if(sy)y=.5;
+  $('gx').style.cssText=sx!=null?`display:block;left:${x*100}%`:'';$('gy').style.cssText=sy?'display:block;top:50%':'';
+  moveTo(k,x,y)};
+ h.onpointerup=h.onpointercancel=h.onlostpointercapture=()=>{if(!drag||drag.k!==k)return;drag=null;h.classList.remove('drag');$('gx').style.cssText=$('gy').style.cssText='';keep()};
+ h.onclick=()=>pick(k);
+ h.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],l=byKey(k);if(!d||!l)return;e.preventDefault();
+  const s=e.shiftKey?.025:.0025,q=centre(l);moveTo(k,q[0]+d[0]*s,q[1]+d[1]*s);keep()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.hd'))pick(null)});
+document.querySelectorAll('.mvR').forEach(b=>b.onclick=()=>{o.xy=null;pin(L);handles();keep()});
+$('mvT').textContent=matchMedia('(pointer:coarse)').matches?'Двигать текст: коснись блока на превью, появится рамка, затем тяни.':'Двигать текст: тяни заголовок или подзаголовок прямо на превью. Стрелки — точный сдвиг.';
+
 function relayout(){
  const [W,H]=ASP[o.aspect];
  const disp=stage.clientWidth||400,k=Math.min(1,(disp*(window.devicePixelRatio||1))/W);
- L=setK(compose(W,H,1,TM[o.tpl]),k);
+ L=setK(compose(W,H,1,TM[o.tpl],true),k);handles();
  cv.width=Math.round(W*k);cv.height=Math.round(H*k);
  cards.forEach(c=>{c.L=setK(compose(1080,810,.9,c.tp),360/1080)});
 }
@@ -735,8 +802,9 @@ function drawDock(){
  const a=fit(dFull);a.x.drawImage(cv,0,0,a.w,a.h);
  if(dZoom.hidden)return;
  const b=fit(dZoom);if(!b.w||!L.length)return;
- const s=b.w/cv.width,mid=(Math.min(...L.map(l=>l.by0))+Math.max(...L.map(l=>l.by1)))/2*L.k;
- b.x.drawImage(cv,0,b.h/2-mid*s,b.w,cv.height*s);
+ const y0=Math.min(...L.map(l=>l.by0+l.oy))*L.k,y1=Math.max(...L.map(l=>l.by1+l.oy))*L.k;
+ const s=Math.max(b.h/cv.height,Math.min(b.w/cv.width,b.h/((y1-y0)*1.15)));
+ b.x.drawImage(cv,(b.w-cv.width*s)/2,b.h/2-(y0+y1)/2*s,cv.width*s,cv.height*s);
 }
 const play=$('play'),time=$('time');
 play.onclick=()=>{playing=!playing;last=performance.now()};
@@ -749,7 +817,8 @@ function frame(now){
  play.textContent=playing?'❚❚':'▶';play.setAttribute('aria-label',playing?'Пауза':'Играть');
  time.value=T0;$('tl').textContent=T0.toFixed(2)+' с';
  dPlay.textContent=play.textContent;dPlay.setAttribute('aria-label',playing?'Пауза':'Играть');
- if(L){render(cx,L,T0-off(),o.dur,mediaBg());drawDock()}
+ /* пока блок тянут, текст показан целиком, чтобы анимация не прятала его под пальцем */
+ if(L){if(drag&&drag.on)render(cx,L,seqLen(L)+.01,0,mediaBg());else render(cx,L,T0-off(),o.dur,mediaBg());drawDock()}
  if(now-cardTick>40){cardTick=now;
   cards.forEach((c,i)=>{if(!c.vis||!c.L)return;const il=seqLen(c.L);
    const t=(reduce&&!c.hover)?il+1:(now/1000+i*.37)%(il+1.3);render(c.ctx,c.L,t,0)})}
@@ -819,7 +888,7 @@ async function png(c){
  const n=out.reduce((s,b)=>s+b.length,0),r=new Uint8Array(n);let p=0;out.forEach(b=>{r.set(b,p);p+=b.length});return r;
 }
 async function fontsReady(){try{await document.fonts.load(fontStr(getFont('marck'),100),o.text.toLowerCase());await Promise.all(blocks().map(b=>document.fonts.load(fontStr(getFont(b.font),100),b.text+b.text.toUpperCase()+SET)))}catch(e){}}
-function exportCtx(){const [W,H]=ASP[o.aspect];const c=document.createElement('canvas');c.width=W;c.height=H;const XL=setK(compose(W,H,1,TM[o.tpl]),1);return{c,ctx:c.getContext('2d',{willReadFrequently:true}),XL,W,H}}
+function exportCtx(){const [W,H]=ASP[o.aspect];const c=document.createElement('canvas');c.width=W;c.height=H;const XL=setK(compose(W,H,1,TM[o.tpl],true),1);return{c,ctx:c.getContext('2d',{willReadFrequently:true}),XL,W,H}}
 const slug=()=>(o.text.replace(/\*/g,'').trim().split(/\s+/).slice(0,3).join('-').replace(/[^\p{L}\p{N}-]/gu,'')||'title').toLowerCase();
 const btns=['bZip','bMp4','bPng'].map($);
 const busy=b=>{rec=b;btns.forEach(x=>x.disabled=b)};
