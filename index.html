@@ -604,13 +604,52 @@ function gl(ctx,L,u,p={}){
 const all=(ctx,L,p)=>L.chars.forEach(u=>gl(ctx,L,u,p));
 
 const T=[
- {id:'smear',nw:1,lay:'lock',n:'Смаз-замок',d:'Слова влетают сбоку со смазом и встают в плотный блок, *акцент* крупно с градиентом',
+ /* ---------- минимализм: тайминг, воздух, тонкие линии ---------- */
+ {id:'fade',nw:1,n:'Тихое появление',d:'Строки медленно проявляются с едва заметным подъёмом. Ничего лишнего',
+  len:L=>L.lines.length*.18+1.1,
+  draw(ctx,L,t){zw(L).forEach(u=>{const p=P(t,u.li*.18,1.1);if(p<=0)return;const e=E.quart(p);gl(ctx,L,u,{a:p*p*(3-2*p),dy:(1-e)*SZ(u,L)*.14})})}},
+ {id:'cine',nw:1,n:'Кино-разрядка',d:'Как титр в кино: текст проявляется, а буквы весь кадр медленно расходятся',
+  len:()=>1.3,
+  draw(ctx,L,t){const a=E.cub(P(t,0,1.3)),k=.07*(1-Math.exp(-t*.9));if(a<=0)return;
+   zw(L).forEach(w=>{const ln=box(w,L),cx=ln.x+ln.w/2;w.chars.forEach(u=>gl(ctx,L,u,{a,dx:(u.x+u.w/2-cx)*k}))})}},
+ {id:'wipe',nw:1,n:'Мягкая шторка',d:'Текст открывается слева направо растушёванной кромкой',
+  len:L=>L.lines.length*.12+1,
+  draw(ctx,L,t){zw(L).forEach(w=>{const ln=box(w,L),S=SZ(w,L),f=S*1.6,p=E.cub(P(t,w.li*.12,1)),front=ln.x-f+(ln.w+f*2)*p;
+   w.chars.forEach(u=>{const a=clamp((front-(u.x+u.w/2))/f);if(a>0)gl(ctx,L,u,{a,dx:-(1-a)*S*.06})})})}},
+ {id:'cut',nw:1,n:'Слово за словом',d:'Слова встают на место жёсткой склейкой в ритм речи. Никакой анимации — только тайминг',
+  len:L=>L.words.length*.17+.1,
+  draw(ctx,L,t){zw(L).forEach(u=>{const p=P(t,u.i*.17,.05);if(p>0)gl(ctx,L,u,{a:p})})}},
+ {id:'underline',nw:1,n:'Подчёркивание',d:'Текст проявляется, под *акцентом* прочерчивается тонкая линия',
+  len:()=>1.1,
+  draw(ctx,L,t){const a=E.cub(P(t,0,.55));if(a<=0)return;zw(L).forEach(u=>gl(ctx,L,u,{a,dy:(1-a)*SZ(u,L)*.08}));
+   if(!L.words.length)return;let tg=L.words.filter(w=>w.acc);if(!tg.length){const li=L.words[L.words.length-1].li;tg=L.words.filter(w=>w.li===li)}
+   const sp=[];tg.forEach(w=>{const s=sp[sp.length-1],S=SZ(w,L),y=w.ln&&w.ln.dn?w.y+w.ln.dn+S*.06:w.y+S*.43;
+    if(s&&s.li===w.li&&s.last===w.i-1){s.x1=w.x+w.w;s.last=w.i}else sp.push({li:w.li,x0:w.x,x1:w.x+w.w,y,last:w.i,S})});
+   const p=E.expo(P(t,.5,.6));if(p<=0)return;ctx.save();ctx.fillStyle=o.accent;
+   sp.forEach(s=>ctx.fillRect(s.x0,s.y,(s.x1-s.x0)*p,Math.max(2,s.S*.06)));ctx.restore()}},
+ {id:'frame',nw:1,n:'Тонкая рамка',d:'Вокруг текста прочерчивается тонкая рамка, текст проявляется внутри',
+  len:()=>1.2,
+  draw(ctx,L,t){const S=L.size,pad=S*.4,vp=Math.min(S*.22,o.gap*.7),x0=Math.max(L.W*.02,L.bx0-pad),x1=Math.min(L.W*.98,L.bx1+pad),y0=L.by0-vp,y1=L.by1+vp,cx=(x0+x1)/2,hw=(x1-x0)/2,half=hw*2+(y1-y0),e=E.cub(P(t,0,1));
+   if(e>0){ctx.save();ctx.strokeStyle=L.color;ctx.globalAlpha*=.9;ctx.lineWidth=Math.max(1.5,S*.025);ctx.lineCap='butt';ctx.setLineDash([half*e,half*2]);
+    [1,-1].forEach(sg=>{ctx.beginPath();ctx.moveTo(cx,y0);ctx.lineTo(cx+sg*hw,y0);ctx.lineTo(cx+sg*hw,y1);ctx.lineTo(cx,y1);ctx.stroke()});ctx.restore()}
+   const a=E.cub(P(t,.45,.75));if(a>0)zw(L).forEach(u=>gl(ctx,L,u,{a}))}},
+ {id:'silk',nw:1,n:'Шёлк',d:'Буквы по одной выплывают из-под невидимой линии — мягко и точно',
+  len:L=>L.chars.length*.022+.7,
+  draw(ctx,L,t){zw(L).forEach(w=>{const S=SZ(w,L);w.chars.forEach(u=>{const p=P(t,u.i*.022,.7);if(p<=0)return;if(p>=1){gl(ctx,L,u);return}
+   const e=E.expo(p);ctx.save();ctx.beginPath();ctx.rect(u.x-S*.3,w.y-S*.9,u.w+S*.6,S*1.32);ctx.clip();gl(ctx,L,u,{dy:(1-e)*S*1.05,a:clamp(p*3)});ctx.restore()})})}},
+ {id:'split',nw:1,n:'Раздвижка',d:'Тонкая линия акцентного цвета раскрывается, текст разворачивается из неё',
+  len:()=>1.05,
+  draw(ctx,L,t){const cy=(L.by0+L.by1)/2,cx=(L.bx0+L.bx1)/2,w=L.bx1-L.bx0+L.size*.4,h=L.by1-L.by0+L.size*.6,p1=E.quart(P(t,0,.4)),p2=E.quart(P(t,.3,.65)),fade=1-P(t,.6,.45);
+   if(p2>0){ctx.save();if(p2<1){ctx.beginPath();ctx.rect(0,cy-h*p2/2,L.W,h*p2);ctx.clip()}zw(L).forEach(u=>gl(ctx,L,u,{dy:(u.y-cy)*(p2-1)*.25}));ctx.restore()}
+   if(fade>0&&p1>0){ctx.save();ctx.fillStyle=o.accent;ctx.globalAlpha*=fade;const th=Math.max(2,L.size*.03),hl=w*p1/2;
+    [-1,1].forEach(sg=>ctx.fillRect(cx-hl,cy+sg*h*p2/2-th/2,hl*2,th));ctx.restore()}}},
+ {id:'smear',lay:'lock',n:'Смаз-замок',d:'Слова влетают сбоку со смазом и встают в плотный блок, *акцент* крупно с градиентом',
   len:L=>L.words.length*.1+.38,
   draw(ctx,L,t){zw(L).forEach(u=>{const s=u.i*.1,p=P(t,s,.38),S=SZ(u,L);if(p<=0)return;
    const e=E.quart(p),dir=u.li%2?1:-1,ln=box(u,L),v=(1-p)**3;
    const col=u.acc?lineGrad(ln,S,-.05,-.3,1.05,.3,[[0,o.accent],[.45+.12*Math.sin(t*1.6),o.grad],[1,o.accent]]):undefined;
    smear(ctx,L,u,{dx:dir*(1-e)*L.W*.5,col,a:clamp(p*5)},v*L.W*.55,0)})}},
- {id:'sweep',nw:1,lay:'lock',n:'Обвал и волна цвета',d:'Буквы падают со смазом, потом по тексту проходит волна второго цвета',
+ {id:'sweep',lay:'lock',n:'Обвал и волна цвета',d:'Буквы падают со смазом, потом по тексту проходит волна второго цвета',
   len:L=>L.chars.length*.022+.42,
   draw(ctx,L,t){const end=this.len(L);
    zw(L).forEach(w=>w.chars.forEach(u=>{const p=P(t,u.i*.022,.42),S=SZ(u,L);if(p<=0)return;
@@ -618,12 +657,12 @@ const T=[
     const c=((t-end-.15)%2.4)/.9,m=-.3+c*1.6,on=t>end+.15&&c<1;
     const col=on?lineGrad(ln,S,0,0,1,0,[[m-.28,c0],[m,c1],[m+.28,c0]]):c0;
     smear(ctx,L,u,{dy:-(1-e)*S*1.3,col,a:clamp(p*4)},0,(1-p)**3*S*1.6)}))}},
- {id:'chroma',nw:1,lay:'lock',n:'Градиент внахлёст',d:'Мелкая строка лежит на огромном слове, внутри букв медленно плывёт градиент',
+ {id:'chroma',lay:'lock',n:'Градиент внахлёст',d:'Мелкая строка лежит на огромном слове, внутри букв медленно плывёт градиент',
   len:L=>L.lines.length*.16+.6,
   draw(ctx,L,t){zw(L).forEach(u=>{const p=P(t,u.li*.16,.6),e=E.expo(p),S=SZ(u,L);if(p<=0)return;const ln=box(u,L),k=.14*Math.sin(t*1.1);
    const deep=mix(o.accent,'#000000',.45),col=u.acc?lineGrad(ln,S,-.1+k,-.5,1.1+k,.5,[[0,deep],[.3,o.accent],[.52,o.grad],[.6,mix(o.grad,'#000000',.3)],[.78,o.grad],[1,mix(o.grad,'#ffffff',.35)]]):undefined;
    gl(ctx,L,u,{dy:-(1-e)*S*(u.acc?.45:.8),a:E.cub(clamp(p*1.6)),col})})}},
- {id:'metal',nw:1,lay:'lock',n:'Металл',d:'Буквы разворачиваются ребром и застывают металлом, по слову бежит блик',
+ {id:'metal',lay:'lock',n:'Металл',d:'Буквы разворачиваются ребром и застывают металлом, по слову бежит блик',
   len:L=>L.chars.length*.03+.5,
   draw(ctx,L,t){const end=this.len(L);
    zw(L).forEach(w=>{if(!w.acc){const p=P(t,w.chars[0].i*.03,.4);gl(ctx,L,w,{a:p,dy:(1-E.cub(p))*SZ(w,L)*.4});return}
@@ -635,11 +674,11 @@ const T=[
      gl(ctx,L,u,{...q,col:lineGrad(ln,S,0,-.38,0,.38,[[0,Lt(.95)],[.5,D(.25)],[1,D(.7)]]),mode:'thin',plain:true});
      if(p<1)gl(ctx,L,u,{...q,col:'#ffffff',a:1-e,plain:true});
      if(t>end-.35&&c<1)gl(ctx,L,u,{...q,plain:true,col:lineGrad(ln,S,0,.35,1,-.35,[[m-.13,'rgba(255,255,255,0)'],[m,'rgba(255,255,255,.95)'],[m+.13,'rgba(255,255,255,0)']])})})})}},
- {id:'tall',nw:1,lay:'tall',n:'Высокие буквы',d:'Вытянутый гротеск проступает слева направо. Сильнее всего с узким шрифтом: Oswald, Bebas',
+ {id:'tall',lay:'tall',n:'Высокие буквы',d:'Вытянутый гротеск проступает слева направо. Сильнее всего с узким шрифтом: Oswald, Bebas',
   len:L=>L.chars.length*.045+.45,
   draw(ctx,L,t){L.chars.forEach(u=>{const p=P(t,u.i*.045,.45);if(p<=0)return;const e=E.cub(p);
    smear(ctx,L,u,{a:p,dx:(1-e)*L.size*.5,sy:.82+.18*e},(1-e)*L.size*.9,0)})}},
- {id:'script',nw:1,lay:'script',n:'Рукопись и гротеск',d:'*Акцент* пишется от руки, финал фразы вылетает крупно',
+ {id:'script',lay:'script',n:'Рукопись и гротеск',d:'*Акцент* пишется от руки, финал фразы вылетает крупно',
   len:L=>L.lines.length*.28+.5,
   draw(ctx,L,t){zw(L).forEach(u=>{const s=u.li*.28,S=SZ(u,L);
    if(u.role==='scr'){const ln=u.ln,p=P(t,s,.55),e=p*p*(3-2*p);if(p<=0)return;ctx.save();ctx.beginPath();const x0=ln.x-S*.3,x=x0+(ln.w+S*.9)*e;
@@ -647,7 +686,7 @@ const T=[
    const p=P(t,s,.4),e=E.quart(p);if(p<=0)return;
    if(u.role==='big')smear(ctx,L,u,{a:clamp(p*3),sy:.35+.65*e},(1-p)**3*S*2.2,0);
    else gl(ctx,L,u,{a:p,dy:(1-e)*S*.4})})}},
- {id:'slot',nw:1,lay:'slot',n:'Счётчик',d:'Цифры прокручиваются барабаном: цены, сроки, проценты. Без цифр крутятся буквы *акцента*',
+ {id:'slot',lay:'slot',n:'Счётчик',d:'Цифры прокручиваются барабаном: цены, сроки, проценты. Без цифр крутятся буквы *акцента*',
   len:L=>Math.max(.5,L.chars.filter(u=>u.acc).length*.07+1),
   draw(ctx,L,t){let n=0;const idx=new Map();L.chars.forEach(u=>{if(u.acc)idx.set(u,n++)});
    zw(L).forEach(w=>{if(!w.acc){const p=P(t,w.li*.1,.45);gl(ctx,L,w,{a:p,dy:(1-E.cub(p))*SZ(w,L)*.4});return}
@@ -659,7 +698,7 @@ const T=[
      ctx.save();ctx.beginPath();ctx.rect(u.x-S*.06,u.y-H*.5,u.w+S*.12,H);ctx.clip();
      const vel=(1-p)**3*S*1.2;
      smear(ctx,L,u,{c:at(q),dy:fr*H,col,a:clamp(t*5)},0,vel);smear(ctx,L,u,{c:at(q-1),dy:(fr-1)*H,col,a:clamp(t*5)},0,vel);ctx.restore()})})}},
- {id:'tiles',nw:1,lay:'lock',n:'Сетка',d:'Кадр делится на ячейки, текст собирается в них по кускам',
+ {id:'tiles',lay:'lock',n:'Сетка',d:'Кадр делится на ячейки, текст собирается в них по кускам',
   len:()=>1.15,
   draw(ctx,L,t){if(t>=1.15){zw(L).forEach(u=>gl(ctx,L,u));return}
    const pad=L.size*.35,x0=L.bx0-pad,y0=L.by0-pad,bw=L.bx1-L.bx0+pad*2,bh=L.by1-L.by0+pad*2,nx=6,ny=Math.max(2,Math.round(bh/(bw/nx))),cw=bw/nx,ch=bh/ny;
@@ -1008,7 +1047,8 @@ const SND={
  digital:['Цифра',(c,o,t)=>{for(let i=0;i<7;i++){const f=220+1800*rnd(i*13+3);tone(c,o,t+i*.026,'square',f,f,0,.001,.016,.17)}}]
 };
 /* звук и моменты под каждый шаблон, в секундах анимации */
-const TS={smear:['swoosh',()=>[0]],sweep:['whoosh',()=>[0]],chroma:['rise',()=>[.35]],metal:['glass',L=>[Math.max(0,TM.metal.len(L)-.3)]],tall:['swoosh',()=>[0]],
+const TS={fade:['chime',()=>[.1]],cine:['rise',()=>[.85]],wipe:['swoosh',()=>[0]],cut:['tick',L=>L.words.map((u,i)=>i*.17)],underline:['tick',()=>[.5]],frame:['whoosh',()=>[0]],silk:['whoosh',()=>[0]],split:['glass',()=>[.3]],
+ smear:['swoosh',()=>[0]],sweep:['whoosh',()=>[0]],chroma:['rise',()=>[.35]],metal:['glass',L=>[Math.max(0,TM.metal.len(L)-.3)]],tall:['swoosh',()=>[0]],
  script:['whoosh',()=>[0]],slot:['keys',L=>{let n=0;return L.chars.filter(u=>u.acc).map(()=>.9+.07*n++)}],tiles:['tap',()=>[0]],
  pop:['pop',L=>L.words.map((u,i)=>i*.11+.05)],rise:['whoosh',()=>[0]],blur:['rise',L=>[TM.blur.len(L)*.6]],type:['keys',L=>L.chars.map((u,i)=>i*.05)],
  marker:['swoosh',L=>[L.words.length*.06+.25]],glitch:['digital',()=>[0,.32]],stretch:['whoosh',()=>[0]],drop:['tap',L=>L.chars.map((u,i)=>i*.03+.29)],
