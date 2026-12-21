@@ -157,7 +157,9 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;max-width:1500px
       <label>Свой шрифт (.ttf .otf .woff2)<input id="ufont" type="file" accept=".ttf,.otf,.woff,.woff2" multiple style="font-size:14px;min-height:44px"></label>
       <small class="wide" id="kzn" style="color:#ffb35c;font-size:14px" hidden></small>
       <small class="h wide" id="fnote"></small>
-      <label>Размер <span id="sizeV"></span><input id="size" type="range" min="50" max="260" step="1"></label>
+      <label>Размер текста <span id="sizeV"></span><input id="size" type="range" min="50" max="260" step="1"></label>
+      <label>Размер акцента <span id="accSizeV"></span><input id="accSize" type="range" min="40" max="300" step="5"></label>
+      <small class="h wide" id="accN">Акцент — слова в *звёздочках*. 100% — как задумано в шаблоне.</small>
       <label>Трекинг <span id="trackV"></span><input id="track" type="range" min="-8" max="30" step="1"></label>
       <label>Межстрочный <span id="lhV"></span><input id="lh" type="range" min="0.8" max="1.6" step="0.01"></label>
       <fieldset class="ly wide"><legend style="font-size:15px">Положение текста</legend>
@@ -364,7 +366,7 @@ const kzIn=n=>{const m=document.createElement('canvas').getContext('2d');return[
  LOCAL.forEach(([label,cands])=>{const hit=cands.find(c=>base.every((b,i)=>Math.abs(w(`"${c}", ${b}`)-bw[i])>0.5));
   if(hit)FONTS.push(F('loc:'+label,hit,800,label,'loc',{fb:'"Montserrat"',kz:kzIn(hit)}));else MISSING.push(label)})}
 const ASP={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080],'16:9':[1920,1080]};
-const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',grad:'#ff5a1f',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,xy:null,
+const DEF={tpl:'pop',text:'Как я снял *рилс*\nза 15 минут',font:'mont9',size:112,accSize:100,track:0,lh:1.05,pos:0.42,color:'#ffffff',accent:'#ffd400',grad:'#ff5a1f',boxInk:'#111111',stroke:0,strokeCol:'#000000',upper:true,shadow:true,out:true,safeOn:false,dur:3,speed:1,fps:'30',aspect:'9:16',bg:'frame',mbg:'#00b140',gap:34,xy:null,
  l2:{on:true,text:'пошаговый разбор монтажа',font:'onest5',size:50,track:1,upper:false,color:'#ffffff',tpl:'rise',delay:0.5},
  l3:{on:false,text:'Часть 1',font:'tektur',size:40,track:14,upper:true,color:'#ffd400',tpl:'type',delay:0}};
 let o={...DEF};
@@ -424,8 +426,9 @@ const mctx=document.createElement('canvas').getContext('2d');
 const fontStr=(f,size)=>`${f.s} ${f.w} ${size}px "${f.n}", ${f.fb?f.fb+', ':''}sans-serif`;
 
 function blocks(){
+ const ak=(+o.accSize||100)/100;
  return [{key:'l3',...o.l3,lh:1.2},{key:'l1',on:true,text:o.text,font:o.font,size:o.size,track:o.track,upper:o.upper,color:o.color,tpl:'same',delay:0,lh:o.lh},{key:'l2',...o.l2,lh:1.2}]
-  .filter(b=>b.on&&String(b.text).trim());
+  .filter(b=>b.on&&String(b.text).trim()).map(b=>({...b,ak}));
 }
 function compose(W,H,scale,mainTp,free){
  const Ls=blocks().map(b=>{const tp=b.tpl==='same'?mainTp:(TM[b.tpl]||mainTp),lay=b.key==='l1'||b.tpl!=='same'?tp.lay:'';
@@ -456,8 +459,8 @@ function layout(W,H,scale,b,sy=1){
  const raw=(b.upper?b.text.toUpperCase():b.text)||' ';
  for(let pass=0;pass<7;pass++){
   const font=fontStr(f,size);mctx.font=font;
-  const ls=b.track*size/100;
-  const mw=s=>mctx.measureText(s).width+ls*Math.max(0,s.length-1);
+  const ls=b.track*size/100,ak=+b.ak||1,aS=size*ak,aF=fontStr(f,aS),aLs=b.track*aS/100;
+  const mw=(s,a)=>{mctx.font=a?aF:font;const v=mctx.measureText(s).width+(a?aLs:ls)*Math.max(0,s.length-1);mctx.font=font;return v};
   const sp=mctx.measureText(' ').width+ls;
   const maxW=W*0.86;
   const lines=[];let acc=false;
@@ -470,7 +473,7 @@ function layout(W,H,scale,b,sy=1){
     if(tk.startsWith('*')){a=true;acc=true;tk=tk.slice(1)}
     if(tk.endsWith('*')){tk=tk.slice(0,-1);acc=false}
     if(!tk)continue;
-    const w=mw(tk);
+    const w=mw(tk,a&&ak!==1);
     if(cur.length&&cw+sp+w>maxW){lines.push(cur);cur=[];cw=0}
     cw+=(cur.length?sp:0)+w;cur.push({c:tk,w,acc:a});
    }
@@ -479,27 +482,30 @@ function layout(W,H,scale,b,sy=1){
   const widest=Math.max(1,...lines.map(l=>l.reduce((s,u)=>s+u.w,0)+sp*Math.max(0,l.length-1)));
   if(widest>W*0.92&&pass<2){size*=W*0.9/widest;continue}
   const lineH=size*b.lh*(sy>1?sy*.8:1);
-  const total=lines.length*lineH;
+  /* высота строки по самому крупному слову в ней */
+  const lk=lines.map(ws=>ws.length?Math.max(...ws.map(u=>u.acc?ak:1)):1),total=lk.reduce((a,k)=>a+lineH*k,0);
   if(sy>1&&total>H*.66&&pass<5){size*=Math.max(.6,Math.sqrt(H*.62/total));continue}
-  const y0=lineH/2;
   const L={W,H,size,lineH,font,ls,sy,lines:[],words:[],chars:[],k:1};
-  lines.forEach((ws,li)=>{
-   const lw=ws.reduce((s,u)=>s+u.w,0)+sp*Math.max(0,ws.length-1);
-   let x=(W-lw)/2;const y=y0+li*lineH;
-   const ln={x,y,w:lw,words:[],chars:[],li};
-   ws.forEach(u=>{
-    const wd={c:u.c,x,y,w:u.w,acc:u.acc,li,i:L.words.length,chars:[]};
+  const R=ak!==1?Object.assign(Object.create(L),{size:aS,font:aF,ls:aLs}):null;
+  const bl=fn=>{mctx.font=fn;mctx.textBaseline='middle';const v=mctx.measureText('Н').actualBoundingBoxDescent;mctx.textBaseline='alphabetic';return v},bS=R?bl(font):0,bA=R?bl(aF):0;mctx.font=font;
+  let yc=0;
+  lines.forEach((ws,li)=>{const mixd=R&&ws.some(u=>u.acc)&&ws.some(u=>!u.acc);
+   const lw=ws.reduce((s,u)=>s+u.w,0)+sp*Math.max(0,ws.length-1),h=lineH*lk[li];
+   let x=(W-lw)/2;const y=yc+h/2;yc+=h;
+   const ln={x,y,w:lw,h,words:[],chars:[],li};
+   ws.forEach(u=>{const big=R&&u.acc,q=big?R:L,ql=big?aLs:ls;mctx.font=big?aF:font;
+    const wy=mixd&&!big?y+bA-bS:y,wd={c:u.c,x,y:wy,w:u.w,acc:u.acc,li,i:L.words.length,chars:[]};if(big)wd.L=R;
     for(let i=0;i<u.c.length;i++){
-     const ch={c:u.c[i],x:x+mctx.measureText(u.c.slice(0,i)).width+ls*i,y,w:mctx.measureText(u.c[i]).width,acc:u.acc,li,wi:wd.i,i:L.chars.length};
+     const ch={c:u.c[i],x:x+mctx.measureText(u.c.slice(0,i)).width+ql*i,y:wy,w:mctx.measureText(u.c[i]).width,acc:u.acc,li,wi:wd.i,i:L.chars.length};if(big)ch.L=R;
      wd.chars.push(ch);ln.chars.push(ch);L.chars.push(ch);
     }
     ln.words.push(wd);L.words.push(wd);x+=u.w+sp;
    });
-   L.lines.push(ln);
+   mctx.font=font;L.lines.push(ln);
   });
   const ls2=L.lines.filter(l=>l.words.length);
   L.bx0=Math.min(...ls2.map(l=>l.x),W/2);L.bx1=Math.max(...ls2.map(l=>l.x+l.w),W/2);
-  L.by0=y0-lineH/2;L.by1=y0+total-lineH/2;
+  L.by0=0;L.by1=total;
   return L;
  }
 }
@@ -530,13 +536,15 @@ function layoutLock(W,H,scale,b,mode){
    if(x.role==='sm'){let cur=[];const s=base*.62;
     x.t.forEach(t=>{if(cur.length&&mk([...cur,t],f,s,'sm').w>W*.8){rows.push(mk(cur,f,s,'sm'));cur=[]}cur.push(t)});
     const last=mk(cur,f,s,'sm');rows.push(last.w>W*.88?mk(cur,f,s*W*.88/last.w,'sm'):last);return}
-   const fn=x.role==='scr'?fs:f,cap=base*(x.role==='scr'?1.9:mode==='slot'?3.2:mode==='script'?1.6:2.3),thr=base*(x.role==='scr'?.8:1.05);
+   const ak=x.acc?(+b.ak||1):1,fn=x.role==='scr'?fs:f,cap=base*ak*(x.role==='scr'?1.9:mode==='slot'?3.2:mode==='script'?1.6:2.3),thr=base*Math.min(1,ak)*(x.role==='scr'?.8:1.05);
    const fitRow=ts=>{const q=mk(ts,fn,cap,x.role);return q.w>W*.88?mk(ts,fn,cap*W*.88/q.w,x.role):q};
    const one=fitRow(x.t);
    if(x.t.length>1&&one.size<thr){let cur=[];x.t.forEach(t=>{if(cur.length&&fitRow([...cur,t]).size<thr){rows.push(fitRow(cur));cur=[]}cur.push(t)});rows.push(fitRow(cur))}else rows.push(one)});
   let y=0;rows.forEach((q,i)=>{const pr=rows[i-1];
    if(pr){const h=x=>x.up+x.dn,both=pr.role===q.role,adj=(b.lh-1.05)*base;
-    y+=adj+(both?(q.role==='big'?.05:.22)*Math.min(pr.size,q.size):-(pr.role==='sm'&&q.role==='scr'?.06:q.role==='scr'||pr.role==='scr'?.22:.24)*Math.min(h(pr),h(q)))}
+    /* нахлёст — часть замысла шаблона; при уменьшенном акценте он убирается, иначе мелкие строки закрывают акцент */
+    const ov=clamp(((+b.ak||1)-.3)/.6);
+    y+=adj+(both?(q.role==='big'?.05:.22)*Math.min(pr.size,q.size):-(pr.role==='sm'&&q.role==='scr'?.06:q.role==='scr'||pr.role==='scr'?.22:.24)*Math.min(h(pr),h(q))*ov+(1-ov)*.3*Math.min(pr.size,q.size))}
    q.y=y+q.up;y+=q.up+q.dn});
   if(y>H*.6&&pass<3){base*=H*.58/y;continue}
   const L={W,H,size:base,lineH:base*1.2,font:fontStr(f,base),ls:0,sy:1,lines:[],words:[],chars:[],k:1};
@@ -665,8 +673,8 @@ const T=[
   draw(ctx,L,t){L.words.forEach((u,i)=>{const p=P(t,i*.11,.35);gl(ctx,L,u,{s:.35+.65*E.back(p),a:clamp(p*3)})})}},
  {id:'rise',n:'Подъём из-под маски',d:'Строки выезжают снизу из-за невидимой линии',
   len:L=>L.lines.length*.12+.75,
-  draw(ctx,L,t){L.lines.forEach((ln,li)=>{ctx.save();ctx.beginPath();ctx.rect(0,ln.y-L.lineH*.62,L.W,L.lineH*1.24);ctx.clip();
-   ln.words.forEach((u,wi)=>{const p=P(t,li*.12+wi*.04,.75);gl(ctx,L,u,{dy:(1-E.expo(p))*L.lineH*1.2})});ctx.restore()})}},
+  draw(ctx,L,t){L.lines.forEach((ln,li)=>{const lh=ln.h||L.lineH;ctx.save();ctx.beginPath();ctx.rect(0,ln.y-lh*.62,L.W,lh*1.24);ctx.clip();
+   ln.words.forEach((u,wi)=>{const p=P(t,li*.12+wi*.04,.75);gl(ctx,L,u,{dy:(1-E.expo(p))*lh*1.2})});ctx.restore()})}},
  {id:'blur',n:'Проявление из блюра',d:'Буквы собираются из размытия — чистый «эппловский» вход',
   len:L=>L.chars.length*.03+.6,
   draw(ctx,L,t){L.chars.forEach((u,i)=>{const p=P(t,i*.03,.6),e=E.cub(p);gl(ctx,L,u,{a:p,blur:(1-p)*L.size*.16*L.k,dy:(1-e)*L.size*.22,s:1+.3*(1-e)})})}},
@@ -674,18 +682,17 @@ const T=[
   len:L=>L.chars.length*.05+.25,
   draw(ctx,L,t){const n=Math.floor(t/.05),C=L.chars;C.forEach((u,i)=>{if(i<n)gl(ctx,L,u)});
    const len=C.length*.05+.25;if(t<len||Math.floor(t*2.2)%2===0){const last=C[Math.min(n,C.length)-1];
-    const x=last?last.x+last.w+L.size*.06:(C[0]?C[0].x:L.W/2),y=last?last.y:(C[0]?C[0].y:L.H/2);
-    ctx.fillStyle=o.accent;ctx.fillRect(x,y-L.size*.45,L.size*.07,L.size*.9)}}},
+    const S=last?SZ(last,L):L.size,x=last?last.x+last.w+S*.06:(C[0]?C[0].x:L.W/2),y=last?last.y:(C[0]?C[0].y:L.H/2);
+    ctx.fillStyle=o.accent;ctx.fillRect(x,y-S*.45,S*.07,S*.9)}}},
  {id:'marker',n:'Плашка-маркер',d:'Под акцентным словом прорисовывается цветная плашка',
   len:L=>L.words.length*.06+.25+.4,
   draw(ctx,L,t){const T0=L.words.length*.06+.25,p2=E.expo(P(t,T0,.4));
    let tg=L.words.filter(w=>w.acc);if(!tg.length&&L.words.length)tg=[L.words[L.words.length-1]];
-   const spans=[];tg.forEach(w=>{const s=spans[spans.length-1];if(s&&s.li===w.li&&s.last===w.i-1){s.x1=w.x+w.w;s.last=w.i}else spans.push({li:w.li,x0:w.x,x1:w.x+w.w,y:w.y,last:w.i})});
-   const pad=L.size*.14;
+   const spans=[];tg.forEach(w=>{const s=spans[spans.length-1];if(s&&s.li===w.li&&s.last===w.i-1){s.x1=w.x+w.w;s.last=w.i}else spans.push({li:w.li,x0:w.x,x1:w.x+w.w,y:w.y,last:w.i,S:SZ(w,L)})});
    const wordP=(u,i)=>{const p=P(t,i*.06,.3);return{a:p,dy:(1-E.cub(p))*L.size*.2}};
    L.words.forEach((u,i)=>gl(ctx,L,u,{...wordP(u,i),col:L.color}));
    if(p2<=0)return;
-   spans.forEach(s=>{const x=s.x0-pad,w=(s.x1-s.x0+pad*2)*p2,y=s.y-L.size*.56,h=L.size*1.08;
+   spans.forEach(s=>{const pad=s.S*.14,x=s.x0-pad,w=(s.x1-s.x0+pad*2)*p2,y=s.y-s.S*.56,h=s.S*1.08;
     ctx.save();ctx.fillStyle=o.accent;ctx.beginPath();ctx.rect(x,y,w,h);ctx.fill();ctx.clip();
     tg.forEach(u=>{if(u.li===s.li)gl(ctx,L,u,{...wordP(u,u.i),col:o.boxInk,plain:true})});ctx.restore()})}},
  {id:'glitch',n:'Глитч RGB',d:'Цифровой сбой с разъездом каналов и нарезкой',
@@ -738,7 +745,7 @@ const T=[
  {id:'slice',n:'Разрез',d:'Верх и низ строки съезжаются с разных сторон',
   len:L=>L.lines.length*.1+.75,
   draw(ctx,L,t){L.lines.forEach((ln,li)=>{const p=P(t,li*.1,.75),off=(1-E.expo(p))*L.W*.7,a=clamp(p*3);
-   [[-1,ln.y-L.lineH*.7],[1,ln.y]].forEach(([sg,y])=>{ctx.save();ctx.beginPath();ctx.rect(0,y,L.W,L.lineH*.7);ctx.clip();
+   const lh=ln.h||L.lineH;[[-1,ln.y-lh*.7],[1,ln.y]].forEach(([sg,y])=>{ctx.save();ctx.beginPath();ctx.rect(0,y,L.W,lh*.7);ctx.clip();
     ln.chars.forEach(u=>gl(ctx,L,u,{dx:sg*off,a}));ctx.restore()})})}},
  {id:'karaoke',n:'Караоке',d:'Слово под голос подсвечивается акцентом и подпрыгивает',
   len:L=>L.words.length*.32+.2,
@@ -812,8 +819,8 @@ const cards=[...gal.querySelectorAll('.card')].map(b=>({b,tp:TM[b.dataset.id],ct
 const io=new IntersectionObserver(es=>es.forEach(e=>{const c=cards.find(c=>c.b===e.target);if(c)c.vis=e.isIntersecting}));
 cards.forEach(c=>{io.observe(c.b);c.b.onclick=()=>{o.tpl=c.tp.id;jump(off());playing=true;sync()};c.b.onmouseenter=()=>c.hover=true;c.b.onmouseleave=()=>c.hover=false});
 
-const fields=['text','font','size','track','lh','pos','color','accent','grad','boxInk','stroke','strokeCol','upper','shadow','out','safeOn','dur','speed','fps','aspect','bg','mbg','gap'];
-const NUM=['size','track','lh','pos','stroke','dur','speed','gap','delay'];
+const fields=['text','font','size','accSize','track','lh','pos','color','accent','grad','boxInk','stroke','strokeCol','upper','shadow','out','safeOn','dur','speed','fps','aspect','bg','mbg','gap'];
+const NUM=['size','accSize','track','lh','pos','stroke','dur','speed','gap','delay'];
 const binds=[];
 const bind=(el,get,set,num)=>{binds.push(()=>{const v=get();if(el.type==='checkbox')el.checked=!!v;else el.value=v});
  el.addEventListener('input',()=>{let v=el.type==='checkbox'?el.checked:el.value;if(num)v=parseFloat(v)||0;set(v);if(el.tagName==='SELECT'&&el.id.endsWith('font'))fontsReady().then(sync);sync()})};
@@ -1103,7 +1110,7 @@ function sync(){
  relayout();
  cards.forEach(c=>c.b.setAttribute('aria-pressed',c.tp.id===o.tpl));
  $('time').max=total();
- [['size',o.size+' px'],['track',o.track+'%'],['lh',(+o.lh).toFixed(2)],['pos',Math.round(o.pos*100)+'%'],['stroke',o.stroke],['speed','×'+(+o.speed).toFixed(2)],['gap',o.gap+' px'],
+ [['size',o.size+' px'],['accSize',o.accSize+'%'],['track',o.track+'%'],['lh',(+o.lh).toFixed(2)],['pos',Math.round(o.pos*100)+'%'],['stroke',o.stroke],['speed','×'+(+o.speed).toFixed(2)],['gap',o.gap+' px'],
   ['cSize',o.cap.size+' px'],['cWords',o.cap.words],['cSpeed','×'+(+o.cap.speed).toFixed(2)],['cShift',(o.cap.shift>0?'+':'')+(+o.cap.shift).toFixed(2)+' с'],['cY',Math.round(o.cap.y*100)+'%'],['xVol',Math.round(o.sfx.vol*100)+'%'],
   ...LAY.flatMap(([k])=>[[k+'size',o[k].size+' px'],[k+'track',o[k].track+'%'],[k+'delay',(+o[k].delay).toFixed(2)+' с']])].forEach(([k,v])=>$(k+'V').textContent=v);
  LAY.forEach(([k])=>$(k+'on').closest('fieldset').classList.toggle('off',!o[k].on));
